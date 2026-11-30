@@ -1,6 +1,44 @@
 {
  "channel": "https://t.me/loungeliwan",
  "mode": "auto",
- "events": [],
- "items": []
+ "events": [
+  {
+   "date": "2026-12-02",
+   "time": "22:00",
+   "name": "«Рыцарь перед Рождеством»",
+   "kind": "Кинопоказ",
+   "url": "https://t.me/loungeliwan/523",
+   "img": "523.jpg"
+  },
+  {
+   "date": "2026-12-04",
+   "time": "22:00",
+   "name": "DJ Hellena",
+   "kind": "DJ-сет",
+   "url": "https://t.me/loungeliwan/523",
+   "img": "523.jpg"
+  },
+  {
+   "date": "2026-12-05",
+   "time": "22:00",
+   "name": "DJ NATA ZZ",
+   "kind": "DJ-сет",
+   "url": "https://t.me/loungeliwan/523",
+   "img": "523.jpg"
+  }
+ ],
+ "items": [
+  {
+   "id": 523,
+   "url": "https://t.me/loungeliwan/523",
+   "date": "2026-11-30",
+   "when": [
+    "2026-12-02",
+    "2026-12-04",
+    "2026-12-05"
+   ],
+   "title": "Первая неделя декабря в Liwan",
+   "img": "523.jpg"
+  }
+ ]
 }
