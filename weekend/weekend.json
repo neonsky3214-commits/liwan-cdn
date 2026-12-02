@@ -21,13 +21,59 @@
   {
    "date": "2026-12-05",
    "time": "22:00",
-   "name": "DJ NATA ZZ",
+   "name": "DJ ZOZULYA",
    "kind": "DJ-сет",
    "url": "https://t.me/loungeliwan/523",
    "img": "523.jpg"
+  },
+  {
+   "date": "2026-12-09",
+   "time": null,
+   "name": "«Сапожник»",
+   "kind": "Вечер в Liwan",
+   "url": "https://t.me/loungeliwan/524",
+   "img": "524.jpg"
+  },
+  {
+   "date": "2026-12-16",
+   "time": null,
+   "name": "«12 рождественских свиданий»",
+   "kind": "Вечер в Liwan",
+   "url": "https://t.me/loungeliwan/524",
+   "img": "524.jpg"
+  },
+  {
+   "date": "2026-12-23",
+   "time": null,
+   "name": "«Один дома 1»",
+   "kind": "Вечер в Liwan",
+   "url": "https://t.me/loungeliwan/524",
+   "img": "524.jpg"
   }
  ],
  "items": [
+  {
+   "id": 527,
+   "url": "https://t.me/loungeliwan/527",
+   "date": "2026-12-01",
+   "when": [],
+   "title": "В Liwan музыка меняется вместе со временем суток",
+   "img": "527.jpg"
+  },
+  {
+   "id": 524,
+   "url": "https://t.me/loungeliwan/524",
+   "date": "2026-12-01",
+   "when": [
+    "2026-12-02",
+    "2026-12-09",
+    "2026-12-16",
+    "2026-12-23",
+    "2026-12-30"
+   ],
+   "title": "Кино в Liwan: декабрь",
+   "img": "524.jpg"
+  },
   {
    "id": 523,
    "url": "https://t.me/loungeliwan/523",
