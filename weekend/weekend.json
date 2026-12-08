@@ -27,28 +27,12 @@
    "img": "545.jpg"
   },
   {
-   "date": "2026-12-16",
-   "time": null,
-   "name": "«12 рождественских свиданий»",
-   "kind": "Вечер в Liwan",
-   "url": "https://t.me/loungeliwan/524",
-   "img": "524.jpg"
-  },
-  {
    "date": "2026-12-19",
    "time": null,
    "name": "А у Liwan день рождения",
    "kind": "DJ-сет",
    "url": "https://t.me/loungeliwan/545",
    "img": "545.jpg"
-  },
-  {
-   "date": "2026-12-23",
-   "time": null,
-   "name": "«Один дома 1»",
-   "kind": "Вечер в Liwan",
-   "url": "https://t.me/loungeliwan/524",
-   "img": "524.jpg"
   }
  ],
  "items": [
@@ -64,27 +48,6 @@
    ],
    "title": "Вторая неделя декабря в Liwan",
    "img": "545.jpg"
-  },
-  {
-   "id": 527,
-   "url": "https://t.me/loungeliwan/527",
-   "date": "2026-12-01",
-   "when": [],
-   "title": "В Liwan музыка меняется вместе со временем суток",
-   "img": "527.jpg"
-  },
-  {
-   "id": 524,
-   "url": "https://t.me/loungeliwan/524",
-   "date": "2026-12-01",
-   "when": [
-    "2026-12-09",
-    "2026-12-16",
-    "2026-12-23",
-    "2026-12-30"
-   ],
-   "title": "Кино в Liwan: декабрь",
-   "img": "524.jpg"
   }
  ]
 }
