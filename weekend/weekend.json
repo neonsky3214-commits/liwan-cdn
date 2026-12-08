@@ -4,11 +4,27 @@
  "events": [
   {
    "date": "2026-12-09",
-   "time": null,
+   "time": "22:00",
    "name": "«Сапожник»",
-   "kind": "Вечер в Liwan",
-   "url": "https://t.me/loungeliwan/524",
-   "img": "524.jpg"
+   "kind": "Кинопоказ",
+   "url": "https://t.me/loungeliwan/545",
+   "img": "545.jpg"
+  },
+  {
+   "date": "2026-12-11",
+   "time": "22:00–01:00",
+   "name": "DJ Bbooka",
+   "kind": "DJ-сет",
+   "url": "https://t.me/loungeliwan/545",
+   "img": "545.jpg"
+  },
+  {
+   "date": "2026-12-12",
+   "time": "21:30–00:30",
+   "name": "DJ MARSELINA",
+   "kind": "DJ-сет",
+   "url": "https://t.me/loungeliwan/545",
+   "img": "545.jpg"
   },
   {
    "date": "2026-12-16",
@@ -19,23 +35,36 @@
    "img": "524.jpg"
   },
   {
+   "date": "2026-12-19",
+   "time": null,
+   "name": "А у Liwan день рождения",
+   "kind": "DJ-сет",
+   "url": "https://t.me/loungeliwan/545",
+   "img": "545.jpg"
+  },
+  {
    "date": "2026-12-23",
    "time": null,
    "name": "«Один дома 1»",
    "kind": "Вечер в Liwan",
    "url": "https://t.me/loungeliwan/524",
    "img": "524.jpg"
-  },
-  {
-   "date": "2026-12-30",
-   "time": null,
-   "name": "«Один дома 2»",
-   "kind": "Кинопоказ",
-   "url": "https://t.me/loungeliwan/524",
-   "img": "524.jpg"
   }
  ],
  "items": [
+  {
+   "id": 545,
+   "url": "https://t.me/loungeliwan/545",
+   "date": "2026-12-07",
+   "when": [
+    "2026-12-09",
+    "2026-12-11",
+    "2026-12-12",
+    "2026-12-19"
+   ],
+   "title": "Вторая неделя декабря в Liwan",
+   "img": "545.jpg"
+  },
   {
    "id": 527,
    "url": "https://t.me/loungeliwan/527",
