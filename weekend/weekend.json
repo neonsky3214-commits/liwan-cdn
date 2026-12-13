@@ -3,14 +3,6 @@
  "mode": "auto",
  "events": [
   {
-   "date": "2026-12-12",
-   "time": "21:30–00:30",
-   "name": "DJ MARSELINA",
-   "kind": "DJ-сет",
-   "url": "https://t.me/loungeliwan/545",
-   "img": "545.jpg"
-  },
-  {
    "date": "2026-12-19",
    "time": null,
    "name": "А у Liwan день рождения",
@@ -25,7 +17,6 @@
    "url": "https://t.me/loungeliwan/545",
    "date": "2026-12-07",
    "when": [
-    "2026-12-12",
     "2026-12-19"
    ],
    "title": "Вторая неделя декабря в Liwan",
