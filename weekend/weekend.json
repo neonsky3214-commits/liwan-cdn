@@ -12,14 +12,6 @@
   },
   {
    "date": "2026-12-19",
-   "time": null,
-   "name": "А у Liwan день рождения",
-   "kind": "DJ-сет",
-   "url": "https://t.me/loungeliwan/545",
-   "img": "545.jpg"
-  },
-  {
-   "date": "2026-12-19",
    "time": "19:30–21:00",
    "name": "DJ Tammy",
    "kind": "DJ-сет",
@@ -38,16 +30,6 @@
    ],
    "title": "Третья неделя декабря в Liwan",
    "img": "563.jpg"
-  },
-  {
-   "id": 545,
-   "url": "https://t.me/loungeliwan/545",
-   "date": "2026-12-07",
-   "when": [
-    "2026-12-19"
-   ],
-   "title": "Вторая неделя декабря в Liwan",
-   "img": "545.jpg"
   }
  ]
 }
