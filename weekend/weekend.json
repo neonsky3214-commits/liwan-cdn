@@ -3,14 +3,6 @@
  "mode": "auto",
  "events": [
   {
-   "date": "2026-12-18",
-   "time": "22:00–01:00",
-   "name": "DJ Kris",
-   "kind": "DJ-сет",
-   "url": "https://t.me/loungeliwan/563",
-   "img": "563.jpg"
-  },
-  {
    "date": "2026-12-19",
    "time": "19:30–21:00",
    "name": "DJ Tammy",
@@ -33,7 +25,6 @@
    "url": "https://t.me/loungeliwan/563",
    "date": "2026-12-14",
    "when": [
-    "2026-12-18",
     "2026-12-19"
    ],
    "title": "Третья неделя декабря в Liwan",
