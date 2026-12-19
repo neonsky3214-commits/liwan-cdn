@@ -1,16 +1,7 @@
 {
  "channel": "https://t.me/loungeliwan",
  "mode": "auto",
- "events": [
-  {
-   "date": "2026-12-19",
-   "time": "19:30–21:00",
-   "name": "DJ Tammy",
-   "kind": "DJ-сет",
-   "url": "https://t.me/loungeliwan/563",
-   "img": "563.jpg"
-  }
- ],
+ "events": [],
  "items": [
   {
    "id": 569,
@@ -19,16 +10,6 @@
    "when": [],
    "title": "Завтра Liwan празднует день рождения, и мы зовём вас отмечать вместе",
    "img": "569.jpg"
-  },
-  {
-   "id": 563,
-   "url": "https://t.me/loungeliwan/563",
-   "date": "2026-12-14",
-   "when": [
-    "2026-12-19"
-   ],
-   "title": "Третья неделя декабря в Liwan",
-   "img": "563.jpg"
   }
  ]
 }
