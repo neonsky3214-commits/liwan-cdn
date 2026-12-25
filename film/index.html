@@ -25,7 +25,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url(fonts/inter-cyrillic-wght-normal.woff2) format("woff2");
+  src: url(fonts/inter-cyrillic-wght-normal.woff2) format("woff2"), url(fonts/inter-cyrillic-wght-normal.woff2?retry=1) format("woff2");
   unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
 }
 @font-face {
@@ -33,7 +33,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 100 900;
-  src: url(fonts/inter-latin-wght-normal.woff2) format("woff2");
+  src: url(fonts/inter-latin-wght-normal.woff2) format("woff2"), url(fonts/inter-latin-wght-normal.woff2?retry=1) format("woff2");
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
 @font-face {
@@ -41,7 +41,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url(fonts/tenor-sans-cyrillic-400-normal.woff2) format("woff2");
+  src: url(fonts/tenor-sans-cyrillic-400-normal.woff2) format("woff2"), url(fonts/tenor-sans-cyrillic-400-normal.woff2?retry=1) format("woff2");
   unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116;
 }
 @font-face {
@@ -49,7 +49,7 @@
   font-style: normal;
   font-display: swap;
   font-weight: 400;
-  src: url(fonts/tenor-sans-latin-400-normal.woff2) format("woff2");
+  src: url(fonts/tenor-sans-latin-400-normal.woff2) format("woff2"), url(fonts/tenor-sans-latin-400-normal.woff2?retry=1) format("woff2");
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
 :root{
@@ -1213,6 +1213,15 @@ const triBuf = gl.createBuffer();
 gl.bindBuffer(gl.ARRAY_BUFFER, triBuf);
 gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
 
+/* На первом открытии отдельный запрос к CDN может оборваться. Повторяем один раз. */
+function retryImage(image, fallback) {
+  if (fallback) image.onerror = fallback;
+  setTimeout(() => { if (!stopped) image.src += "?retry=1"; }, 400);
+}
+const mark = $(".logo img");
+if (mark.complete && !mark.naturalWidth) retryImage(mark);
+else mark.addEventListener("error", () => retryImage(mark), { once: true }); // Tilda заменяет свойство onerror после разбора страницы.
+
 /* медиа */
 const TEX = {};
 let loaded = 0; const total = Object.keys(MEDIA).length + 1;
@@ -1231,7 +1240,7 @@ Object.entries(MEDIA).forEach(([name, m]) => {
   let done = false; const once = () => { if (!done) { done = true; loaded++; } };
   const im = new Image(); im.crossOrigin = "anonymous";
   im.onload = () => { if (stopped) return; if (t.last < 0) { put(t, im); t.ia = im.naturalWidth / im.naturalHeight; } once(); };
-  im.onerror = once;
+  im.onerror = () => retryImage(im, once);
   im.src = m.p || m.i;
   if (m.v) {
     const v = document.createElement("video");
@@ -1254,7 +1263,6 @@ function playNear(a,b) {
   if (active && !tw && cur<N-1 && !navigator.connection?.saveData) {
     const next = TEX[CH[cur+1].media];
     if (next.el && !next.el.hasAttribute("src")) {
-      next.preloaded=true;
       next.el.preload="auto";
       next.el.src=next.src;
     }
@@ -1267,11 +1275,11 @@ function playNear(a,b) {
       continue;
     }
     if (t.failed) {
-      if (!t.preloaded) continue;
-      t.failed=false;
-      v.load();
+      if (t.retried) continue;
+      t.retried=true;
+      t.failed=t.blocked=false;
+      v.src=t.src+"?retry=1";
     }
-    t.preloaded=false;
     if (!v.hasAttribute("src")) v.src=t.src;
     if (!v.paused || t.pending || t.blocked) continue;
     t.pending=true;
@@ -1323,7 +1331,7 @@ logo.onload = () => {
   pBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pBuf); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
   loaded++;
 };
-logo.onerror = () => loaded++;
+logo.onerror = () => retryImage(logo, () => loaded++);
 logo.src = "img/logo.png";
 
 let W = 0, H = 0, asp = 1, dpr = 1, rT = 0, qCap = 2, gAsp = -1, finQ = 9, segB = 0, L6, tightFin = false, hdrB = 0, wideL = true;
