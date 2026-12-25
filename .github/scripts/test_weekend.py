@@ -102,6 +102,21 @@ DJ Kris T Why
         self.assertFalse(parse("26 декабря 29:99\nDJ Test"))
         self.assertFalse(parse("26 декабря | 20:00\nРегистрация\nБронь по ссылке"))
 
+    def test_late_time_and_title(self):
+        post = "26 декабря\nDJ S1REN\nВечер в Liwan\nНачало в 21:30–00:30"
+        self.assertEqual(parse(post), [("2026-12-26", "21:30–00:30", "DJ S1REN", "DJ-сет")])
+        self.assertFalse(parse("26 декабря | 20:00–20:00\nDJ Test"))
+
+    def test_repeated_show(self):
+        text = "25.12 и 26.12 | 21:00–23:00\nDJ S1REN"
+        self.assertEqual(
+            [e[:3] for e in parse(text)],
+            [
+                ("2026-12-25", "21:00–23:00", "DJ S1REN"),
+                ("2026-12-26", "21:00–23:00", "DJ S1REN"),
+            ],
+        )
+
     def test_feed(self):
         now = dt.datetime(2026, 12, 25, 10, tzinfo=dt.UTC)
 

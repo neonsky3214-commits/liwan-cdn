@@ -9,6 +9,7 @@
 
 import datetime as dt
 import html
+import itertools
 import json
 import os
 import re
@@ -208,8 +209,11 @@ def events_in(post, posted):
     result = []
 
     def add(date, time, name, kind):
+        name = clean(name)
+        if time and "–" in time and time[:5] == time[-5:]:
+            return
         if name and (time or kind != "Вечер в Liwan" or TAGS.search(post["text"])):
-            result.append({"date": date, "time": time, "name": clean(name), "kind": kind})
+            result.append({"date": date, "time": time, "name": name, "kind": kind})
 
     for k, i in enumerate(idx):
         dates = event_dates(lines[i], posted)
@@ -247,7 +251,23 @@ def events_in(post, posted):
             continue
         detail = "\n".join(block[:3])
         fallback = "\n".join(lines[:i]) if len(idx) == 1 else ""
-        add(dates[0], span(TIME_RX.search(detail)) if timed else None, *event_info(detail, fallback))
+        # Время может стоять после нескольких строк описания, за пределами короткого заголовка.
+        if timed and timed[0] not in block[:3]:
+            detail += "\n" + timed[0]
+        time = span(TIME_RX.search(timed[0])) if timed else None
+        title, kind = event_info(detail, fallback)
+        # Повторяем один сеанс только для явного перечисления, без догадок о диапазонах.
+        positions = list(DATE_RX.finditer(lines[i]))
+        repeated = (
+            len(dates) == len(positions)
+            and len(dates) > 1
+            and all(
+                lines[i][a.end() : b.start()].strip().casefold() in {",", "и", "/"}
+                for a, b in itertools.pairwise(positions)
+            )
+        )
+        for date in dict.fromkeys(dates if repeated else dates[:1]):
+            add(date, time, title, kind)
     return result
 
 
