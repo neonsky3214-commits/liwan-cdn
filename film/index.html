@@ -833,7 +833,17 @@ document.addEventListener("visibilitychange",refresh);
 const movie = $("#movie"), info = $("#info"), club = $("#club"), menuEl = $("#menu"), menuSc = $(".m-scroll");
 const filmHooks = {};
 let panel = null, menuOpen = false, returnFocus = null;
-const focus = el => { if (el && el.isConnected) el.focus({preventScroll:true}); };
+const focus = el => {
+  if (!el || !el.isConnected) return;
+  const current = panel;
+  el.focus({preventScroll:true});
+  // При первом возврате к якорю Chrome может сбросить фокус после popstate.
+  // Восстанавливаем его, только пока открыт тот же раздел и гость не перешёл дальше.
+  requestAnimationFrame(() => {
+    if (panel===current && document.activeElement===document.body && el.isConnected)
+      el.focus({preventScroll:true});
+  });
+};
 const measureMenu = () => menuSc.style.setProperty("--menu-top", ($(".m-top").offsetHeight+5)+"px");
 const heading = $("h1",info), gateSub = $(".gate-sub");
 let infoFocus = null, infoScroll = 0, menuFocus = null, menuScroll = 0;
