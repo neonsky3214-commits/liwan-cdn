@@ -425,7 +425,11 @@ html:not(.cinema),html:not(.cinema) body{height:auto;touch-action:auto;overflow:
 }
 @media (hover:hover) and (min-aspect-ratio:1/1) and (min-height:521px){.segs button[aria-current] span{opacity:.55}.segs:hover button[aria-current]:not(:hover) span{opacity:0}} /* подпись текущей главы */
 @media (max-height:520px) and (min-aspect-ratio:1/1){.fin{margin-right:env(safe-area-inset-right,0px)}.fin-on .segs,.cred-on .segs{visibility:hidden;pointer-events:none}}
-#menu:not(.on){display:none}
+#menu:not(.on),#club:not(.on){display:none}
+#club{position:fixed;inset:0;z-index:51;display:flex;overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;background:linear-gradient(150deg,#291a16,var(--ink) 75%)}
+#club .venue{width:min(100%,580px);padding-block:calc(24px + env(safe-area-inset-top,0px)) 24px}
+#club h2{margin:4px 0 22px;color:var(--cream)}
+#club .btn{letter-spacing:.13em}
 #menu.on{touch-action:pan-x pan-y pinch-zoom}
 .mopen body{overflow:hidden}.mopen .cur,.mopen .dot{display:none}
 #menu .m-top{padding-bottom:12px}
@@ -556,7 +560,7 @@ html:not(.cinema),html:not(.cinema) body{height:auto;touch-action:auto;overflow:
 </script>
 </head>
 <body>
-<noscript><style>#menu:target{display:block;visibility:visible;opacity:1}#menu .m-tabs,#menu button,.m-zhint,#menu .m-zhint{display:none}</style></noscript>
+<noscript><style>#club:target{display:flex}#club button{display:none}#menu:target{display:block;visibility:visible;opacity:1}#menu .m-tabs,#menu button,.m-zhint,#menu .m-zhint{display:none}</style></noscript>
 <main id="liwan-film">
 <!-- Базовая страница доступна до инициализации фильма, при отказе WebGL и без JavaScript. -->
 <section id="info" aria-label="О Liwan">
@@ -570,7 +574,7 @@ html:not(.cinema),html:not(.cinema) body{height:auto;touch-action:auto;overflow:
     <div class="acts">
       <a class="btn main" href="https://reservation.yandex.ru/partner-reserve/forms/03fcde06-37b9-4221-a463-c06049b48a12" target="_blank" rel="noopener">Забронировать стол</a>
       <a class="btn" href="#menu" data-menu>Меню с ценами</a>
-      <a class="btn" href="https://app.loona.ai/4761/create" target="_blank" rel="noopener">Привилегии</a>
+      <a class="btn" href="#club" aria-haspopup="dialog">Привилегии</a>
     </div>
     <h2>Афиша Liwan</h2>
     <div id="events"></div>
@@ -603,7 +607,7 @@ html:not(.cinema),html:not(.cinema) body{height:auto;touch-action:auto;overflow:
 <a class="ui logo" href="#info" aria-label="О Liwan, адрес и часы работы"><img src="img/mark.svg" width="28" height="32" alt=""></a>
 <a class="venue-link" href="#info">О Liwan · Афиша и контакты</a>
 <nav class="ui segs" aria-label="Главы фильма"></nav>
-<div class="ui topr"><a class="mbtn" href="#menu" data-menu aria-haspopup="dialog">Меню</a><a class="mbtn priv" href="https://app.loona.ai/4761/create" target="_blank" rel="noopener" aria-label="Система привилегий">Привилегии</a><a class="book" href="https://reservation.yandex.ru/partner-reserve/forms/03fcde06-37b9-4221-a463-c06049b48a12" target="_blank" rel="noopener">Бронирование</a></div>
+<div class="ui topr"><a class="mbtn" href="#menu" data-menu aria-haspopup="dialog">Меню</a><a class="mbtn priv" href="#club" aria-haspopup="dialog" aria-label="Система привилегий">Привилегии</a><a class="book" href="https://reservation.yandex.ru/partner-reserve/forms/03fcde06-37b9-4221-a463-c06049b48a12" target="_blank" rel="noopener">Бронирование</a></div>
 <button class="ui ctl snd" type="button" aria-pressed="true"><span class="bars2"><i></i><i></i><i></i><i></i></span><span class="lbl">Звук</span></button>
 <button class="ui ctl pp" type="button" aria-label="Пауза"><span class="lbl">Пауза</span><span class="ic"></span></button>
 
@@ -633,7 +637,7 @@ html:not(.cinema),html:not(.cinema) body{height:auto;touch-action:auto;overflow:
   <p>Чай, живой звук и вечера с DJ — ждём вас.</p>
   <div class="acts">
     <a class="btn main" href="https://reservation.yandex.ru/partner-reserve/forms/03fcde06-37b9-4221-a463-c06049b48a12" target="_blank" rel="noopener">Забронировать стол</a>
-    <a class="btn" href="https://app.loona.ai/4761/create" target="_blank" rel="noopener">Система привилегий</a>
+    <a class="btn" href="#club" aria-haspopup="dialog">Система привилегий</a>
     <a class="btn" href="#menu" data-menu aria-haspopup="dialog">Меню</a>
     <a class="btn route" href="https://yandex.ru/maps/org/66056015280" target="_blank" rel="noopener">Как добраться</a>
   </div>
@@ -658,7 +662,7 @@ html:not(.cinema),html:not(.cinema) body{height:auto;touch-action:auto;overflow:
     <img class="m-page" id="mp-3" src="../assets/menu-pages/menu-3.svg" width="595" height="842" alt="Меню Liwan — чай и лимонады" loading="lazy" decoding="async">
     <img class="m-page" id="mp-4" src="../assets/menu-pages/menu-4.svg" width="595" height="842" alt="Меню Liwan — китайский чай" loading="lazy" decoding="async">
     <p class="m-note">Цены указаны в рублях и могут меняться.</p>
-    <p class="m-cta"><a class="btn main" href="https://reservation.yandex.ru/partner-reserve/forms/03fcde06-37b9-4221-a463-c06049b48a12" target="_blank" rel="noopener">Забронировать стол</a><a class="btn" href="https://app.loona.ai/4761/create" target="_blank" rel="noopener">Система привилегий</a></p>
+    <p class="m-cta"><a class="btn main" href="https://reservation.yandex.ru/partner-reserve/forms/03fcde06-37b9-4221-a463-c06049b48a12" target="_blank" rel="noopener">Забронировать стол</a><a class="btn" href="#club" aria-haspopup="dialog">Система привилегий</a></p>
     <details id="menu-text"><summary>Меню и цены текстом</summary><h3>Холодные напитки</h3><ul><li>Kinza Гранат  330 мл — 390 ₽</li><li>Kinza Лимон-лайм zero  330 мл — 390 ₽</li><li>Kinza Лимон-лайм  330 мл — 390 ₽</li><li>Kinza Виноград  330 мл — 390 ₽</li><li>Milaf Финиковая кола  240 мл — 420 ₽</li><li>Боржоми  500 мл — 420 ₽</li><li>Вода Baikal — 420 ₽</li></ul><h3>Кофе</h3><ul><li>Кофе в турке — 490 ₽</li></ul><h3>Снеки</h3><ul><li>Сет орехов — 790 ₽</li><li>Сублимированные фрукты — 1 300 ₽</li></ul><h3>Лимонады, 400 мл</h3><ul><li>Мираж — 490 ₽</li><li>Дюны — 490 ₽</li><li>Бахар — 490 ₽</li><li>Тишина — 490 ₽</li><li>Мораккабат — 490 ₽</li></ul><h3>Чай, чайник 650 мл</h3><ul><li>Марокканский — 1 300 ₽</li><li>Розовый с яблоком — 1 600 ₽</li><li>Чай с чабрецом — 800 ₽</li></ul><h3>Китайский чай, чайник 1 000 мл</h3><ul><li>Цзинь Цзунь Мей — 1 100 ₽</li><li>Дянь Хун — 1 100 ₽</li><li>Те Гуань Инь — 1 100 ₽</li><li>Те Гуань Инь Вулкан — 1 100 ₽</li><li>Шу Гун Тин — 1 100 ₽</li><li>Бай Мудань — 1 100 ₽</li><li>Да Хун Пао — 1 100 ₽</li><li>Габа Бриллиант — 1 300 ₽</li><li>Тибетская Ромашка — 1 100 ₽</li><li>Гречишный — 1 100 ₽</li><li>Ян Ча — 1 100 ₽</li><li>Лао Гун Мей — 1 200 ₽</li><li>Шен Пуэр — 1 300 ₽</li><li>Молочный Улун — 1 100 ₽</li><li>Дун Фан Мей Жень — 1 500 ₽</li><li>Жасмин — 1 200 ₽</li><li>Фен Хуан Дан Цун — 1 600 ₽</li><li>Шуй Сян — 1 500 ₽</li><li>Джан Пин Шуй Сян — 1 500 ₽</li><li>Мен Хай Гу Шу — 1 500 ₽</li><li>Красный Чжун Го Хун — 1 400 ₽</li><li>Шен Иу — 1 900 ₽</li><li>Лао Ча Ван Тайвань — 1 900 ₽</li><li>Тайваньский Сы Цзи Чунь — 1 200 ₽</li><li>Да Хун Пао Традиционный — 2 900 ₽</li></ul></details>
   </div>
   <div class="m-top">
@@ -674,6 +678,18 @@ html:not(.cinema),html:not(.cinema) body{height:auto;touch-action:auto;overflow:
   </div>
 </div>
 
+<section id="club" role="dialog" aria-modal="true" aria-labelledby="club-title">
+  <div class="venue">
+    <button type="button" class="m-x" data-close aria-label="Закрыть привилегии">×</button>
+    <noscript><a class="m-x" href="#info" aria-label="Назад к контактам">×</a></noscript>
+    <h2 id="club-title">Привилегии Liwan</h2>
+    <p>Если Loona временно не выдаёт карты или у вас есть вопрос о бонусах, позвоните нам.</p>
+    <div class="acts">
+      <a class="btn main" href="tel:+79267219990">+7 (926) 721-99-90</a>
+      <a class="btn" href="https://app.loona.ai/4761/create" target="_blank" rel="noopener">Проверить выпуск карты</a>
+    </div>
+  </div>
+</section>
 </main>
 
 <script>
@@ -741,11 +757,11 @@ const goal = (name, params, cb) => {
 const goalsSent = new Set(), goalOnce = (name, params) => { if (!goalsSent.has(name)) { goalsSent.add(name); goal(name, params); } };
 document.addEventListener("click", e => {
   const a = e.target.closest && e.target.closest("a[href]"); if (!a) return;
-  const h = a.href, k = a.classList.contains("ev") ? "event_click" : /reservation\.yandex/.test(h) ? "booking_click" : /loona\.ai/.test(h) ? "loyalty_click"
+  const h = a.href, k = a.classList.contains("ev") ? "event_click" : /reservation\.yandex/.test(h) ? "booking_click" : a.hash==="#club" ? "loyalty_click"
     : /yandex\.ru\/maps|2gis\./.test(h) ? "route_click" : /^tel:/.test(h) ? "phone_click" : /t\.me\//.test(h) ? "telegram_click" : "";
   if (!k) return;
-  const from = a.closest("#info") ? "контакты" : a.closest("#gate") ? "заставка" : a.closest(".fin") ? "финал" : a.closest("#menu") ? "меню" : a.closest(".topr") ? "шапка" : a.closest("#subs") ? "субтитры" : "фильм";
-  if (!a.target && /^https?:/.test(h) && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !e.button) { /* переход в той же вкладке: дождаться отправки цели */
+  const from = a.closest("#club") ? "привилегии" : a.closest("#info") ? "контакты" : a.closest("#gate") ? "заставка" : a.closest(".fin") ? "финал" : a.closest("#menu") ? "меню" : a.closest(".topr") ? "шапка" : a.closest("#subs") ? "субтитры" : "фильм";
+  if (a.hash!=="#club" && !a.target && /^https?:/.test(h) && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && !e.button) { /* переход в той же вкладке: дождаться отправки цели */
     e.preventDefault(); let done = false; const goOn = () => { if (!done) { done = true; location.href = h; } };
     goal(k, { from }, goOn); setTimeout(goOn, 450);
   } else goal(k, { from });
@@ -814,17 +830,18 @@ addEventListener("pageshow", refresh);
 document.addEventListener("visibilitychange",refresh);
 
 /* Базовая страница, меню и история браузера работают независимо от WebGL. */
-const movie = $("#movie"), info = $("#info"), menuEl = $("#menu"), menuSc = $(".m-scroll");
+const movie = $("#movie"), info = $("#info"), club = $("#club"), menuEl = $("#menu"), menuSc = $(".m-scroll");
 const filmHooks = {};
 let panel = null, menuOpen = false, returnFocus = null;
 const focus = el => { if (el && el.isConnected) el.focus({preventScroll:true}); };
 const measureMenu = () => menuSc.style.setProperty("--menu-top", ($(".m-top").offsetHeight+5)+"px");
 const heading = $("h1",info), gateSub = $(".gate-sub");
-let infoFocus = null, infoScroll = 0;
+let infoFocus = null, infoScroll = 0, menuFocus = null, menuScroll = 0;
 function route(source) {
   const cinema = root.classList.contains("cinema");
-  const next = location.hash === "#menu" ? menuEl : cinema && /^#(info|bron|weekend)$/.test(location.hash) ? info : null;
+  const next = location.hash === "#club" ? club : location.hash === "#menu" ? menuEl : cinema && /^#(info|bron|weekend)$/.test(location.hash) ? info : null;
   const origin = source instanceof Element ? source : null;
+  if (panel===menuEl && next===club) { menuScroll=menuSc.scrollTop; menuFocus=origin; }
   if (panel===info && next!==info) { infoScroll = info.scrollTop; infoFocus = origin; }
   if (cinema && next !== info) gateSub.prepend(heading);
   else $(".venue [data-close]").after(heading);
@@ -836,7 +853,7 @@ function route(source) {
   if (cinema) { info.setAttribute("role","dialog"); info.setAttribute("aria-modal","true"); }
   else { info.removeAttribute("role"); info.removeAttribute("aria-modal"); }
   movie.inert = menuOpen;
-  info.inert = next === menuEl;
+  info.inert = next === menuEl || next === club;
   root.classList.toggle("mopen",menuOpen);
   if (next) {
     if (!old) {
@@ -848,12 +865,15 @@ function route(source) {
       if (origin || source === "initial") goal("menu_open",{from:origin?.closest("#info") ? "контакты" : origin?.closest(".fin") ? "финал" : origin ? "шапка" : "ссылка"});
       measureMenu();
       menuSc.classList.remove("zoom");
-      menuSc.scrollTo(0,0);
+      menuSc.scrollTo(0,old===club ? menuScroll : 0);
+    } else if (next===club) {
+      club.scrollTop=0;
     } else {
       if (origin) goal("about_click",{from:origin.closest(".fin") ? "финал" : "фильм"});
-      info.scrollTop = location.hash === "#weekend" ? $("#events").offsetTop - 80 : old===menuEl ? infoScroll : 0;
+      info.scrollTop = location.hash === "#weekend" ? $("#events").offsetTop - 80 : old ? infoScroll : 0;
     }
-    focus(next===info && old===menuEl && infoFocus ? infoFocus : $("[data-close]",next));
+    const back = next===info && old ? infoFocus : next===menuEl && old===club ? menuFocus : null;
+    focus(back || $("[data-close]",next));
   } else {
     if (filmHooks.close) filmHooks.close();
     if (returnFocus && returnFocus !== document.body) focus(returnFocus);
@@ -868,7 +888,7 @@ function closePanel() {
 addEventListener("hashchange",route);
 addEventListener("popstate",route);
 document.addEventListener("click",e=>{
-  const a=e.target.closest('#liwan-film a[href="#menu"],#liwan-film a[href="#info"]');
+  const a=e.target.closest('#liwan-film a[href="#menu"],#liwan-film a[href="#info"],#liwan-film a[href="#club"]');
   if (!a || e.button || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
   e.preventDefault(); e.stopPropagation();
   if (location.hash !== a.hash) history.pushState({lw:a.hash},"",a.hash);
@@ -915,7 +935,7 @@ addEventListener("keydown", e => {
     else menuSc.scrollBy({top:({ArrowDown:90,ArrowUp:-90,PageDown:h,PageUp:-h})[e.key],behavior:smooth});
   }
 },true);
-if (coarse) $$('a[href*="reservation.yandex.ru"],a[href*="app.loona.ai"]').forEach(a=>a.removeAttribute("target"));
+if (coarse) $$('a[href*="reservation.yandex.ru"]').forEach(a=>a.removeAttribute("target"));
 
 let stopped = false;
 function fallback() {
