@@ -1,65 +1,101 @@
 """Блок Weekend на сайте Liwan: забирает свежие афиши из публичного канала t.me/loungeliwan.
 
-Какие посты попадают на сайт:
-  1) с хештегом #weekend (или #афиша) — всегда, если им не больше WINDOW_DAYS дней;
+Разбираем посты с фото и явной датой. Приоритет:
+  1) с хештегом #weekend (или #афиша) за последние WINDOW_DAYS дней;
   2) если таких нет — посты с фото, где в тексте есть слова про DJ, музыку, кинопоказ и т.п.
 Результат: weekend/weekend.json + картинки weekend/<id>.jpg (отдаются через GitHub Pages).
 Запускается GitHub Actions по расписанию (.github/workflows/weekend.yml). Без зависимостей.
 """
-import datetime as dt, html, json, os, re, urllib.request
+
+import datetime as dt
+import html
+import json
+import os
+import re
+import urllib.request
 
 CHANNEL = "loungeliwan"
 WINDOW_DAYS = 10
 MAX_ITEMS = 4
-TAGS = re.compile(r"#(weekend|викенд|уикенд|афиша)\b", re.I)
-EVENT = re.compile(r"\bDJ\b|диджей|ди-джей|\bсет\b|сеты|кинопоказ|\bкино\b|на экране|концерт|живая музыка|живой звук|музыкальн|вечеринк|выступлен|начало в \d|\d{1,2}:\d{2}\s*[-–—]\s*\d{1,2}:\d{2}", re.I)
-MONTHS = ["январ", "феврал", "март", "апрел", "ма", "июн", "июл", "август", "сентябр", "октябр", "ноябр", "декабр"]
+TAGS = re.compile(r"#(weekend|викенд|уикенд|афиша)\b", re.IGNORECASE)
+EVENT = re.compile(
+    r"\bDJ\b|диджей|ди-джей|\bсет\b|сеты|кинопоказ|\bкино\b|на экране|концерт|живая музыка|живой звук|музыкальн|вечеринк|дегустаци|выступлен|начало в \d|\d{1,2}:\d{2}\s*[-–—]\s*\d{1,2}:\d{2}",
+    re.IGNORECASE,
+)
+MONTHS = [
+    "январ",
+    "феврал",
+    "март",
+    "апрел",
+    "ма",
+    "июн",
+    "июл",
+    "август",
+    "сентябр",
+    "октябр",
+    "ноябр",
+    "декабр",
+]
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "weekend")
 UA = {"User-Agent": "Mozilla/5.0 (compatible; liwan-weekend/1.0)"}
 
 
 def get(url):
-    return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30).read()
+    return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=12).read()
 
 
 def posts(page_html):
     for block in re.split(r'(?=<div class="tgme_widget_message_wrap)', page_html)[1:]:
-        pid = re.search(r'data-post="%s/(\d+)"' % CHANNEL, block)
+        pid = re.search(rf'data-post="{CHANNEL}/(\d+)"', block)
         when = re.search(r'<time datetime="([^"]+)"', block)
         if not pid or not when:
             continue
-        txt = re.search(r'<div class="tgme_widget_message_text[^"]*"[^>]*>(.*?)</div>', block, re.S)
+        txt = re.search(r'<div class="tgme_widget_message_text[^"]*"[^>]*>(.*?)</div>', block, re.DOTALL)
         raw = txt.group(1) if txt else ""
         text = html.unescape(re.sub(r"<br\s*/?>", "\n", raw))
         text = re.sub(r"<[^>]+>", "", text)
         text = re.sub(r"[ \t ]+", " ", text).strip()
-        imgs = re.findall(r"tgme_widget_message_(?:photo_wrap|video_thumb)[^>]*background-image:url\('([^']+)'\)", block)
-        yield dict(id=int(pid.group(1)), date=when.group(1), text=text, imgs=imgs)
+        imgs = re.findall(
+            r"tgme_widget_message_(?:photo_wrap|video_thumb)[^>]*background-image:url\('([^']+)'\)", block
+        )
+        yield {"id": int(pid.group(1)), "date": when.group(1), "text": text, "imgs": imgs}
+
+
+MSK = dt.timezone(dt.timedelta(hours=3))
+DATE_RX = re.compile(
+    r"(?<![\d.])(\d{1,2})\.(\d{2})(?:\.(20\d\d))?\b(?!\.\d)|"
+    r"\b(\d{1,2})[ \t]+(январ[ья]|феврал[ья]|марта?|апрел[ья]|ма[яй]|июн[ья]|июл[ья]|"
+    r"августа?|сентябр[ья]|октябр[ья]|ноябр[ья]|декабр[ья])\b(?:[ \t]+(20\d\d)\b)?",
+    re.IGNORECASE,
+)
+CLOCK = r"(?:[01]?\d|2[0-3]):[0-5]\d"
+TIME_RX = re.compile(rf"(?<!\d)({CLOCK})(?:[ \t]*[-–—][ \t]*({CLOCK}))?(?!\d)")
+NOISE = re.compile(
+    r"понедельник|вторник|среда|четверг|пятница|суббота|воскресенье|\b(пн|вт|ср|чт|пт|сб|вс)\b|начало в|начало|бронь.*|регистраци[яию].*|по ссылке|https?://\S+",
+    re.IGNORECASE,
+)
 
 
 def event_dates(text, posted):
-    """даты событий из текста: «21.10», «24 октября»; год — ближайший к дате поста"""
-    out = []
-    for d, m in re.findall(r"\b(\d{1,2})\.(\d{2})\b(?!\.\d)", text):
-        out.append((int(d), int(m)))
-    for d, w in re.findall(r"\b(\d{1,2})\s+([а-яё]+)", text.lower()):
-        for i, stem in enumerate(MONTHS):
-            if w.startswith(stem) and (stem != "ма" or w in ("мая", "май")):
-                out.append((int(d), i + 1))
-    res = []
-    for d, m in out:
-        try:
-            x = dt.date(posted.year, m, d)
-            if (x - posted).days < -200: x = x.replace(year=posted.year + 1)
-            res.append(x)
-        except ValueError:
-            pass
-    return res
-
-
-DATE_RX = re.compile(r"\b(\d{1,2})\.(\d{2})\b(?!\.\d)|\b(\d{1,2})\s+(январ|феврал|март|апрел|ма[яй]|июн|июл|август|сентябр|октябр|ноябр|декабр)[а-яё]*", re.I)
-TIME_RX = re.compile(r"(\d{1,2}:\d{2})(?:\s*[-–—]\s*(\d{1,2}:\d{2}))?")
-NOISE = re.compile(r"(понедельник|вторник|среда|четверг|пятница|суббота|воскресенье|\b(пн|вт|ср|чт|пт|сб|вс)\b|начало в|начало|бронь.*|по ссылке)", re.I)
+    """Сохраняем порядок дат. Год без подписи привязываем к публикации, включая декабрь/январь."""
+    result = []
+    for match in DATE_RX.finditer(text):
+        d, number, year, day, month, y = match.groups()
+        m = (
+            int(number)
+            if number
+            else next(i + 1 for i, word in enumerate(MONTHS) if month.lower().startswith(word))
+        )
+        years = [int(year or y)] if year or y else range(posted.year - 1, posted.year + 2)
+        choices = []
+        for yy in years:
+            try:
+                choices.append(dt.date(yy, m, int(d or day)))
+            except ValueError:
+                pass
+        if choices:
+            result.append(min(choices, key=lambda x: abs((x - posted).days)))
+    return result
 
 
 def clean(t):
@@ -69,22 +105,34 @@ def clean(t):
 
 def name_in(text):
     """имя артиста или название: «в кавычках», DJ Имя, слово капсом"""
-    q = re.search(r"«([^»]{2,40})»", text)
-    if q: return "«" + q.group(1).strip() + "»"
-    dj = re.search(r"\bDJ[ \t]+([A-ZА-ЯЁ][\w.\-]+(?:[ \t]+[A-ZА-ЯЁ][\w.\-]+)?)", text)
-    if dj: return "DJ " + dj.group(1)
-    caps = [w for w in re.findall(r"\b[A-ZА-ЯЁ][A-ZА-ЯЁ0-9.\-]{3,}(?:[ \t]+[A-ZА-ЯЁ][A-ZА-ЯЁ0-9.\-]{2,})?\b", text) if w not in ("LIWAN", "DJ")]
+    q = re.search(r"«([^«»\n]*(?:«[^»\n]+»[^«»\n]*)?)»", text)
+    if q:
+        return "«" + q.group(1).strip() + "»"
+    dj = re.search(r"\b(?i:DJ)[ \t]+([A-ZА-ЯЁ0-9][\w.\-]*(?:[ \t]+[A-ZА-ЯЁ0-9][\w.\-]*){0,2})", text)
+    if dj:
+        return "DJ " + dj.group(1).rstrip(".")
+    caps = [
+        w
+        for w in re.findall(r"\b[A-ZА-ЯЁ][A-ZА-ЯЁ0-9.\-]{3,}(?:[ \t]+[A-ZА-ЯЁ][A-ZА-ЯЁ0-9.\-]{2,})?\b", text)
+        if w not in ("LIWAN", "DJ")
+    ]
     return caps[0] if caps else ""
 
 
 def kind_of(text):
     t = text.lower()
-    if "🎬" in text: return "Кинопоказ"
-    if "🎧" in text: return "DJ-сет"
-    if "кино" in t or "экран" in t or "фильм" in t: return "Кинопоказ"
-    if re.search(r"\bdj\b|диджей|\bсет", t): return "DJ-сет"
-    if "живая музыка" in t or "живой звук" in t or "концерт" in t: return "Живая музыка"
-    if "звучит" in t or "музык" in t: return "Музыкальный вечер"
+    if "🎬" in text:
+        return "Кинопоказ"
+    if "🎧" in text:
+        return "DJ-сет"
+    if "кино" in t or "экран" in t or "фильм" in t:
+        return "Кинопоказ"
+    if re.search(r"\bdj\b|диджей|\bсет", t):
+        return "DJ-сет"
+    if "живая музыка" in t or "живой звук" in t or "концерт" in t:
+        return "Живая музыка"
+    if "звучит" in t or "музык" in t:
+        return "Музыкальный вечер"
     return "Вечер в Liwan"
 
 
@@ -93,14 +141,18 @@ GENERIC = {"группа", "группы", "dj", "диджей", "дуэт", "т
 
 
 def span(m):
-    return m.group(1) + ("–" + m.group(2) if m.group(2) else "")
+    return "–".join(t.zfill(5) for t in m.groups() if t)
 
 
 def act_kind(name, fallback):
     n = name.lower()
-    if re.search(r"\bdj\b|диджей", n): return "DJ-сет"
-    if re.search(r"групп|бэнд|band|дуэт|трио|квартет|концерт|live", n): return "Живая музыка"
-    return "Живая музыка" if fallback == "DJ-сет" else fallback  # не DJ в один вечер с DJ — скорее всего, живое выступление
+    if re.search(r"\bdj\b|диджей", n):
+        return "DJ-сет"
+    if re.search(r"групп|бэнд|band|дуэт|трио|квартет|концерт|live", n):
+        return "Живая музыка"
+    return (
+        "Живая музыка" if fallback == "DJ-сет" else fallback
+    )  # не DJ в один вечер с DJ — скорее всего, живое выступление
 
 
 def acts_in(title, desc):
@@ -110,7 +162,9 @@ def acts_in(title, desc):
     times = list(TIME_RX.finditer(desc))
     if len(names) < 2 or len(times) < len(names):
         return []
-    if any(not re.match(r"[A-ZА-ЯЁ0-9«\"]", n) for n in names):  # «Чай и музыка» — название вечера, а не список исполнителей
+    if any(
+        not re.match(r"[A-ZА-ЯЁ0-9«\"]", n) for n in names
+    ):  # «Чай и музыка» — название вечера, а не список исполнителей
         return []
     clauses = [c for c in re.split(r"[,.;!?\n]|\s+а\s+", desc) if TIME_RX.search(c)]
     out = []
@@ -122,43 +176,79 @@ def acts_in(title, desc):
     return out if len({t for _, t in out}) == len(out) else []  # одно время на двоих — разбор не удался
 
 
+def event_info(block, fallback=""):
+    """Локальная подпись важнее упоминаний других артистов в общем анонсе."""
+    head = "\n".join(
+        clean(line)
+        for line in TIME_RX.sub("", NOISE.sub("", DATE_RX.sub("", TAGS.sub("", block)))).splitlines()
+    ).strip()
+    context = head or fallback
+    if re.search(r"дегустаци", context, re.IGNORECASE) and not re.match(r"^DJ\s", context, re.IGNORECASE):
+        title = (
+            "Винная дегустация" if re.search(r"\bвин\w*|simplewine", context, re.IGNORECASE) else "Дегустация"
+        )
+        if re.search(r"simplewine", context, re.IGNORECASE):
+            title += " с SimpleWine"
+        return title, "Дегустация"
+    kind = kind_of(block)
+    if kind == "Вечер в Liwan" and not head:
+        kind = kind_of(fallback)
+    name = name_in(context)
+    if not name:
+        name = next((line for line in head.splitlines() if 2 < len(line) <= 48), "")
+    if re.search(r"\b(band|группа|дуэт|трио|квартет)\b", name, re.IGNORECASE):
+        kind = "Живая музыка"
+    return name, kind
+
+
 def events_in(post, posted):
-    """события поста: строка с датой + следующие строки до новой даты.
-    Обычно одна дата — одно событие; если у даты нет времени в строке, а в описании несколько выступлений
-    со своим временем, — по событию на каждое."""
-    lines = post["text"].split("\n")
-    idx = [i for i, l in enumerate(lines) if DATE_RX.search(l)]
-    post_kind = kind_of(re.sub(r"(?i)кинопоказ|кино|экран|фильм|🎬", "", post["text"]))
-    single = len({tuple(event_dates(lines[i], posted)[:1]) for i in idx} - {()}) <= 1  # все даты поста — один день  # для строк без своих слов; кино — только по своей строке
-    by_date, multi = {}, {}
+    """Одна дата может содержать несколько отдельных интервалов и повторяться в афише."""
+    lines = [s.strip() for s in post["text"].splitlines() if s.strip()]
+    idx = [i for i, line in enumerate(lines) if DATE_RX.search(line)]
+    result = []
+
+    def add(date, time, name, kind):
+        if name and (time or kind != "Вечер в Liwan" or TAGS.search(post["text"])):
+            result.append({"date": date, "time": time, "name": clean(name), "kind": kind})
+
     for k, i in enumerate(idx):
-        ds = event_dates(lines[i], posted)
-        if not ds: continue
-        block = "\n".join(lines[i: (idx[k + 1] if k + 1 < len(idx) else min(len(lines), i + 4))])
-        tm = TIME_RX.search(block)
-        if not TIME_RX.search(lines[i]):  # время не в строке даты — возможно, в этот день несколько выступлений
-            rest = [l for l in block.split("\n")[1:] if l.strip()]
-            acts = acts_in(rest[0], "\n".join(rest[1:])) if len(rest) > 1 else []
+        dates = event_dates(lines[i], posted)
+        if not dates:
+            continue
+        block = lines[i : idx[k + 1] if k + 1 < len(idx) else i + 5]
+        timed = [line for line in block if TIME_RX.search(line)]
+        if any(re.search(r"\d+:\d+", TIME_RX.sub("", line)) for line in block):
+            continue
+        # Анонс иногда содержит общее время в заголовке и несколько сетов в одной строке ниже.
+        split = False
+        for line in timed:
+            matches = list(TIME_RX.finditer(line))
+            if len(matches) > 1:
+                names = [
+                    name_in(line[m.end() : matches[k + 1].start() if k + 1 < len(matches) else None])
+                    for k, m in enumerate(matches)
+                ]
+                if all(names) and len(set(names)) == len(names) and all(n.startswith("DJ ") for n in names):
+                    for m, name in zip(matches, names):
+                        add(dates[0], span(m), name, "DJ-сет")
+                    split = True
+                    break
+        if split:
+            continue
+        if not TIME_RX.search(block[0]) and len(block) > 2:
+            acts = acts_in(block[1], "\n".join(block[2:]))
             if acts:
-                multi[ds[0]] = [dict(date=ds[0], time=t, name=n, kind=act_kind(n, kind_of(block))) for n, t in acts]
+                for name, time in acts:
+                    add(dates[0], time, name, act_kind(name, kind_of(post["text"])))
                 continue
-        head = TIME_RX.sub(" ", NOISE.sub(" ", DATE_RX.sub(" ", "\n".join(block.split("\n")[:3]))))
-        name = name_in(head)
-        if not name and single:  # пост про одно событие: имя ищем по всему тексту
-            name = name_in(post["text"])
-        if not name:  # афиша недели: первая короткая строка события («Sokol»)
-            short = [l for l in (clean(x) for x in head.split("\n")) if 2 < len(l) <= 32]
-            name = short[0] if short else ""
-        kind = kind_of(post["text"]) if single else kind_of(block)
-        if kind == "Вечер в Liwan": kind = post_kind
-        e = dict(date=ds[0], time=span(tm) if tm else None, name=clean(name), kind=kind)
-        old = by_date.get(ds[0])
-        if not old or (e["time"] and not old["time"]) or (not old["name"] and e["name"]):
-            if old and not e["name"]: e["name"] = old["name"]
-            by_date[ds[0]] = e
-    out = [e for d, e in by_date.items() if d not in multi]
-    for acts in multi.values(): out += acts
-    return out
+        if len(timed) > 1:
+            for line in timed:
+                add(dates[0], span(TIME_RX.search(line)), *event_info(line))
+            continue
+        detail = "\n".join(block[:3])
+        fallback = "\n".join(lines[:i]) if len(idx) == 1 else ""
+        add(dates[0], span(TIME_RX.search(detail)) if timed else None, *event_info(detail, fallback))
+    return result
 
 
 def title_of(text):
@@ -169,71 +259,114 @@ def title_of(text):
     return (t[:90] + "…") if len(t) > 92 else t
 
 
-def main():
-    now = dt.datetime.now(dt.timezone.utc)
+def collect(now):
+    """Канал отдаёт лишь последние сообщения. Альбомы вытесняют даже недавние афиши."""
+    base = f"https://t.me/s/{CHANNEL}"
     found = {}
-    for url in (f"https://t.me/s/{CHANNEL}", f"https://t.me/s/{CHANNEL}?q=%23weekend", f"https://t.me/s/{CHANNEL}?q=%23%D0%B0%D1%84%D0%B8%D1%88%D0%B0"):
-        try:
-            for p in posts(get(url).decode("utf-8", "replace")):
-                found[p["id"]] = p
-        except Exception as err:  # канал недоступен — оставляем прошлый weekend.json
-            print("не удалось прочитать", url, err)
-    if not found:
-        return
-    today = (now + dt.timedelta(hours=3)).date()  # Москва
+    url = base
+    for _ in range(5):
+        page = list(posts(get(url).decode("utf-8", "replace")))
+        if not page:
+            if not found:
+                raise RuntimeError("Telegram не вернул постов — предыдущая афиша сохранена")
+            break
+        oldest = min(page, key=lambda p: p["id"])
+        if oldest["id"] in found:
+            break
+        for p in page:
+            found.setdefault(p["id"], p)
+        if (now - dt.datetime.fromisoformat(oldest["date"])).days >= WINDOW_DAYS:
+            break
+        url = f"{base}?before={oldest['id']}"
+    # В загруженную неделю входит вся доступная лента. При большом числе публикаций
+    # проверяем также оба редакторских тега через поиск Telegram.
+    if (now - dt.datetime.fromisoformat(oldest["date"])).days < WINDOW_DAYS:
+        for tag in ("%23weekend", "%23%D0%B0%D1%84%D0%B8%D1%88%D0%B0"):
+            for p in posts(get(f"{base}?q={tag}").decode("utf-8", "replace")):
+                found.setdefault(p["id"], p)
+    return sorted(found.values(), key=lambda p: p["id"], reverse=True)
+
+
+def upcoming(e, now):
+    """Без времени — до полуночи, без окончания — четыре часа, иначе до конца интервала."""
+    midnight = dt.datetime.combine(e["date"], dt.time(), MSK)
+    if not e["time"]:
+        return now < midnight + dt.timedelta(days=1)
+    start, _, end = e["time"].partition("–")
+    finish = dt.datetime.combine(e["date"], dt.time.fromisoformat(end or start), MSK)
+    if not end:
+        finish += dt.timedelta(hours=4)
+    elif end <= start:
+        finish += dt.timedelta(days=1)
+    return now < finish
+
+
+def main(now=None):
+    now = now or dt.datetime.now(dt.UTC)
     fresh = []
-    for p in found.values():
+    for p in collect(now):
         posted = dt.datetime.fromisoformat(p["date"])
         if not p["imgs"] or (now - posted).days >= WINDOW_DAYS:
             continue
-        p["when"] = sorted(event_dates(p["text"], posted.date()))
-        if p["when"] and max(p["when"]) < today:  # событие уже прошло
+        if not (TAGS.search(p["text"]) or EVENT.search(p["text"])):
             continue
-        fresh.append(p)
+        p["events"] = [e for e in events_in(p, posted.astimezone(MSK).date()) if upcoming(e, now)]
+        if p["events"]:
+            fresh.append(p)
     tagged = [p for p in fresh if TAGS.search(p["text"])]
-    pick = tagged or [p for p in fresh if EVENT.search(p["text"])]
-    pick = sorted(pick, key=lambda p: p["id"], reverse=True)[:MAX_ITEMS]
-
+    pick = tagged or fresh
     os.makedirs(OUT, exist_ok=True)
-    keep, items = set(), []
+    candidates = {}
     for p in pick:
+        for e in p["events"]:
+            # Анонс конкретного мероприятия уточняет общую афишу. Разные слоты в один день сохраняем.
+            key = (e["date"], (e["time"] or "")[:5], e["name"].casefold())
+            if key not in candidates or len(p["events"]) < len(candidates[key][1]["events"]):
+                candidates[key] = (e, p)
+    items, events, keep = [], [], set()
+    for key in sorted(candidates):
+        e, p = candidates[key]
         name = f"{p['id']}.jpg"
-        path = os.path.join(OUT, name)
-        if not os.path.exists(path):
-            try:
-                open(path, "wb").write(get(p["imgs"][0]))
-            except Exception as err:
-                print("картинка не скачалась", p["id"], err)
+        url = f"https://t.me/{CHANNEL}/{p['id']}"
+        if name not in keep:
+            if len(keep) >= MAX_ITEMS:
                 continue
-        keep.add(name)
-        upcoming = sorted({d for d in p["when"] if d >= today})
-        items.append(dict(id=p["id"], url=f"https://t.me/{CHANNEL}/{p['id']}", date=p["date"][:10],
-                          when=[d.isoformat() for d in upcoming],
-                          title=title_of(p["text"]), img=name))
-    for f in os.listdir(OUT):  # старые картинки убираем
-        if f.endswith(".jpg") and f not in keep:
-            os.remove(os.path.join(OUT, f))
-    # отдельные события (для главной афиши блока): дата, время, кто/что; из нескольких постов про одно событие — более узкий
-    ev = {}
-    for p in pick:
-        posted = dt.datetime.fromisoformat(p["date"]).date()
-        es = events_in(p, posted)
-        for e in es:
-            if e["date"] < today: continue
-            key = (e["date"], e["name"].lower())
-            cand = dict(date=e["date"].isoformat(), time=e["time"], name=e["name"] or "Вечер в Liwan", kind=e["kind"],
-                        url=f"https://t.me/{CHANNEL}/{p['id']}", img=f"{p['id']}.jpg", _n=len(es))
-            if key not in ev or cand["_n"] < ev[key]["_n"]: ev[key] = cand
-    events = sorted(ev.values(), key=lambda e: (e["date"], e["time"] or ""))[:6]
-    for e in events: e.pop("_n")
-    data = dict(channel=f"https://t.me/{CHANNEL}", mode="tag" if tagged else "auto", events=events, items=items)
+            path = os.path.join(OUT, name)
+            if not os.path.isfile(path) or not os.path.getsize(path):
+                image = get(html.unescape(p["imgs"][0]))
+                if not image.startswith(b"\xff\xd8\xff"):
+                    raise ValueError(f"Неверный JPEG для поста {p['id']}")
+                with open(path + ".tmp", "wb") as f:
+                    f.write(image)
+                os.replace(path + ".tmp", path)
+            keep.add(name)
+            items.append(
+                {
+                    "id": p["id"],
+                    "url": url,
+                    "date": p["date"][:10],
+                    "when": sorted({x["date"].isoformat() for x in p["events"]}),
+                    "title": title_of(p["text"]),
+                    "img": name,
+                }
+            )
+        events.append(dict(e, date=e["date"].isoformat(), url=url, img=name))
+        if len(events) == 6:
+            break
+    data = {
+        "channel": f"https://t.me/{CHANNEL}",
+        "mode": "tag" if tagged else "auto",
+        "events": events,
+        "items": items,
+    }
     path = os.path.join(OUT, "weekend.json")
-    old = open(path).read() if os.path.exists(path) else ""
-    new = json.dumps(data, ensure_ascii=False, indent=1)
-    if new != old:
-        open(path, "w").write(new)
-    print(f"{len(items)} афиш ({data['mode']}):", [i["title"] for i in items])
-    print("события:", [(e["date"], e["time"], e["name"], e["kind"]) for e in events])
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+    os.replace(path + ".tmp", path)
+    for name in os.listdir(OUT):
+        if re.fullmatch(r"\d+\.jpg", name) and name not in keep:
+            os.remove(os.path.join(OUT, name))
+    print("События:", [(e["date"], e["time"], e["name"]) for e in events])
 
 
 if __name__ == "__main__":
