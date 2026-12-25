@@ -7,8 +7,8 @@
    "time": "22:00–01:00",
    "name": "DJ Arina Bles",
    "kind": "DJ-сет",
-   "url": "https://t.me/loungeliwan/577",
-   "img": "577.jpg"
+   "url": "https://t.me/loungeliwan/609",
+   "img": "609.jpg"
   },
   {
    "date": "2026-12-26",
@@ -23,21 +23,21 @@
    "time": "21:30–00:30",
    "name": "DJ S1REN",
    "kind": "DJ-сет",
-   "url": "https://t.me/loungeliwan/577",
-   "img": "577.jpg"
+   "url": "https://t.me/loungeliwan/609",
+   "img": "609.jpg"
   }
  ],
  "items": [
   {
-   "id": 577,
-   "url": "https://t.me/loungeliwan/577",
-   "date": "2026-12-21",
+   "id": 609,
+   "url": "https://t.me/loungeliwan/609",
+   "date": "2026-12-25",
    "when": [
     "2026-12-25",
     "2026-12-26"
    ],
-   "title": "На последние выходные года в Liwan запланировали два музыкальных вечера, а в субботу пригл…",
-   "img": "577.jpg"
+   "title": "В пятницу и субботу в Liwan играет музыка: занимайте диван поближе к пульту",
+   "img": "609.jpg"
   },
   {
    "id": 592,
