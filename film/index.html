@@ -443,6 +443,20 @@ html:not(.cinema),html:not(.cinema) body{height:auto;touch-action:auto;overflow:
 @media(min-aspect-ratio:1/1) and (max-height:620px){.fin .acts .route{display:none}.fin .ev-row{display:none}}
 @media(min-aspect-ratio:1/1) and (max-height:400px){.fin .info{display:none}.fin .acts{margin:6px 0 0}.fin h2{font-size:min(4.6vw,30px)}}
 @media(max-width:520px) and (max-height:520px){.topr .priv{display:none}.segs button{min-width:0}}
+/* Учитываем видимую высоту при открытых панелях мобильного браузера. */
+@media(max-height:535px) and (max-aspect-ratio:1/1){
+  #card:not(.side){top:44%}
+  .fin-on .segs{visibility:hidden}
+  .fin .links{margin-top:6px}
+  .fin .acts{margin-bottom:8px}
+}
+@media(max-height:365px) and (min-aspect-ratio:1/1){
+  #card,#card.side{top:57%}
+  #card .title{font-size:clamp(35px,7vw,52px)}
+  #card.side .title{font-size:clamp(29px,5vw,38px)}
+  #card .rule{margin-top:14px}
+  #card .kick{margin-bottom:12px}
+}
 @media(prefers-reduced-motion:reduce){#liwan-film *{transition:none!important;animation:none!important}}
 
 </style>
