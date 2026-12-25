@@ -66,7 +66,7 @@ body{font:300 16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :focus-visible,a:focus-visible,button:focus-visible{outline:1px solid var(--brass);outline-offset:4px} /* с тегом — чтобы пересилить синюю рамку Tilda */
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.gate-sub h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 
@@ -107,9 +107,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .hold:after{content:"";position:absolute;inset:6px;border-radius:50%;background:radial-gradient(closest-side,rgba(14,9,7,.75),rgba(14,9,7,0));z-index:-1}
 .hold:before{content:"";position:absolute;inset:18px;border-radius:50%;border:1px solid rgba(181,139,90,.2);animation:breathe 3s ease-in-out infinite}
 @keyframes breathe{50%{transform:scale(1.08);opacity:.4}}
-.gate-sub{position:relative;font:400 10px/1.9 var(--sans);letter-spacing:.32em;text-transform:uppercase;color:rgba(249,238,210,.7);text-shadow:0 0 12px #0E0907,0 0 4px #0E0907}
+.gate-sub{position:relative;font:400 10px/1.9 var(--sans);letter-spacing:.32em;text-transform:uppercase;color:rgba(249,238,210,.85);text-shadow:0 0 12px #0E0907,0 0 4px #0E0907;opacity:0;transition:opacity 1.2s .3s;isolation:isolate}
 .gate-sub:before{content:"";position:absolute;inset:-18px -60px;z-index:-1;background:radial-gradient(closest-side,rgba(14,9,7,.78),rgba(14,9,7,0))} /* линии чертежа не перечёркивают подпись */
-.gate-sub h1{font:inherit;letter-spacing:inherit;text-wrap:balance}
+.ready .gate-sub,.gate-sub:focus-within{opacity:1}
 .gate-ev{font:400 10px/1.9 var(--sans);letter-spacing:.32em;text-transform:uppercase;color:#D9B98A;text-shadow:0 0 12px #0E0907,0 0 4px #0E0907;position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:8px;width:max-content;max-width:min(520px,calc(100vw - 2*var(--pad)));text-wrap:balance;opacity:0;transition:opacity 1.2s .6s} /* вне потока: появление афиши ничего не сдвигает */
 .gate-ev:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(closest-side,rgba(14,9,7,.7),rgba(14,9,7,0))}
 .ready .gate-ev{opacity:1}
@@ -187,10 +187,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #credits.on{opacity:1}
 #credits.fast{transition:opacity .3s}
 #credits .roll{position:absolute;left:0;right:0;top:100%;text-align:center}
-#credits.run .roll{animation:roll 8s linear forwards} /* .run держится, пока титры гаснут — иначе текст пропадал бы мгновенно */
-.paused #credits .roll{animation-play-state:paused}
-@keyframes roll{to{top:0;transform:translateY(-100%)}} /* ровно от нижнего края окна до ухода за верхний: без лишнего пути титры идут медленнее и читаются */
-.roll .big{font:400 54px/1 var(--disp);letter-spacing:.08em}
+#credits.on .roll{will-change:transform}
 .roll .sub{font:400 10px/1.8 var(--sans);letter-spacing:.36em;text-transform:uppercase;color:var(--brass);margin:16px 0 70px}
 .roll h4{font:400 10px/1 var(--sans);letter-spacing:.42em;text-transform:uppercase;color:var(--brass);margin:0 0 30px}
 .roll dl{display:grid;grid-template-columns:1fr 1fr;gap:16px 22px;margin-bottom:70px}
@@ -244,7 +241,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   #card .kick{margin-bottom:18px}
   #subs{bottom:96px;font-size:16px}
   #credits{right:var(--pad);left:var(--pad);width:auto;top:var(--credTop,30%);bottom:90px}
-  .roll .big{font-size:40px}.roll dd{font-size:16px}
+  .roll dd{font-size:16px}
   .roll dl{grid-template-columns:.8fr 1.2fr;gap:14px 16px}
   .fin{left:var(--pad);right:var(--pad);width:auto;top:auto;bottom:calc(var(--pad) + 46px);transform:translateY(20px)}
   .fin.on{transform:none}
@@ -267,7 +264,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   .fin p{margin:0 auto}
   .acts,.fin .links{justify-content:center}
   .info{grid-template-columns:auto auto;justify-content:center;text-align:left;font-size:15px;gap:8px 20px}
-  .roll dd{font-size:20px}.roll .big{font-size:54px}
+  .roll dd{font-size:20px}
   #hint{bottom:112px}
 }
 @media (max-width:760px) and (max-height:720px){.fin p,.fin .num{display:none}.acts{margin-top:6px}}
@@ -339,24 +336,22 @@ html:not(.cinema),html:not(.cinema) body{height:auto;touch-action:auto;overflow:
 #events a{display:block;padding:10px 0}
 #events{margin-bottom:10px}
 #movie .topr,#movie .logo{z-index:34;opacity:1}
+.cinema:not(.film) .topr a:not(:hover):not(:focus-visible){border-color:transparent}
 .logo img{display:block;width:100%;height:auto;filter:brightness(0) invert(93%) sepia(18%)}
-.venue-link,#start-now{position:absolute;left:50%;transform:translateX(-50%);text-align:center;min-height:44px;display:grid;align-items:center;font:400 11px/1.5 var(--sans);letter-spacing:.12em;color:var(--cream);width:max-content;max-width:94vw}
-.venue-link{position:fixed;z-index:32;bottom:calc(12px + env(safe-area-inset-bottom,0px));border-bottom:1px solid var(--brass);text-transform:uppercase}
-#start-now{top:calc(100% + 58px);cursor:pointer}
-#start-now:not(:focus-visible){text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--brass)}
+.venue-link{position:fixed;left:50%;transform:translateX(-50%);text-align:center;min-height:44px;display:grid;align-items:center;font:400 10px/1.5 var(--sans);letter-spacing:.24em;color:var(--cream);width:max-content;max-width:94vw;z-index:32;bottom:calc(12px + env(safe-area-inset-bottom,0px));text-transform:uppercase}
+#start-now{min-height:44px;max-width:92vw;letter-spacing:inherit;text-transform:inherit;text-shadow:inherit}
+#start-now:before{content:"";display:inline-block;border:4px solid transparent;border-left:6px solid #D9B98A}
+#start-now:hover,.venue-link:hover{color:#D9B98A}
 .gate-ev{line-height:1.4;padding:3px 0;letter-spacing:.12em;font-size:11px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.gate-sub{width:min(92vw,500px);letter-spacing:.17em;color:var(--cream);isolation:isolate}
 @media(max-height:610px){
   .gate-in{transform:translateY(-24px);gap:12px}
   .gate-sub{font-size:9px}
-  #start-now{top:calc(100% + 45px)}
 }
 @media(max-height:465px){
   .gate-in{gap:6px;transform:translateY(-4px)}
   #gate .hold{width:106px;height:106px}
   #gate .hold span{letter-spacing:.15em}
-  .gate-sub,.gate-ev{display:none}
-  #start-now{top:100%}
+  .gate-ev{display:none}
   .venue-link{font-size:10px;bottom:2px}
 }
 #menu-text{width:min(100%,640px);margin:18px auto;user-select:text;-webkit-user-select:text}
@@ -440,7 +435,7 @@ html:not(.cinema),html:not(.cinema) body{height:auto;touch-action:auto;overflow:
   .m-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));order:3;flex-basis:100%}
   .m-tab{white-space:normal;line-height:1.25;letter-spacing:.06em;padding:4px 3px}
 }
-@media(max-width:430px){.gate-sub{letter-spacing:.12em}.topr{gap:5px}.topr .book,.topr .mbtn{padding:0 9px;font-size:10px;letter-spacing:.1em}}
+@media(max-width:430px){.gate-sub{letter-spacing:.23em}.topr{gap:5px}.topr .book,.topr .mbtn{padding:0 9px;font-size:10px;letter-spacing:.1em}}
 @media(max-width:359px){.m-tab{font-size:9px}.venue .btn{letter-spacing:.12em;padding:0 14px}}
 .fin-on .ctl{bottom:calc(var(--pad) - 8px)}
 .fin .ev{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
@@ -461,7 +456,8 @@ html:not(.cinema),html:not(.cinema) body{height:auto;touch-action:auto;overflow:
   #card .rule{margin-top:14px}
   #card .kick{margin-bottom:12px}
 }
-@media(prefers-reduced-motion:reduce){#liwan-film *{transition:none!important;animation:none!important}}
+/* Меню учитывает системную настройку. После запуска фильма все главы и титры идут в исходном темпе. */
+@media(prefers-reduced-motion:reduce){#menu,#info,#club,.hold:before,.bars2 i{transition:none;animation:none}}
 
 </style>
 <script type="application/ld+json">
@@ -598,8 +594,7 @@ html:not(.cinema),html:not(.cinema) body{height:auto;touch-action:auto;overflow:
       <svg viewBox="0 0 140 140"><circle class="bg" cx="70" cy="70" r="68"/><circle class="fg" cx="70" cy="70" r="68" pathLength="1"/></svg>
       <span>Зажмите,<br>чтобы начать</span>
     </button>
-    <button type="button" id="start-now">Начать одним нажатием</button>
-    <div class="gate-sub">Фильм · 1 минута · Лучше со звуком</div>
+    <div class="gate-sub"><button type="button" id="start-now" aria-label="Фильм о Liwan · одна минута. Лучше со звуком. Начать одним нажатием">Фильм о Liwan · одна минута<br>Лучше со звуком</button></div>
     <a class="gate-ev ev" target="_blank" rel="noopener" hidden></a>
   </div>
 </div>
@@ -1253,16 +1248,30 @@ function feed(t) {
   if (!v || v.readyState < 2 || v.currentTime === t.last) return;
   t.last = v.currentTime; put(t, v);
 }
-// До запуска — только постеры. На переходе нужны два реальных конца, а не все главы между ними.
+// До старта — только постеры. Заранее загружаем одну следующую главу, но запускаем её лишь на переходе.
 function playNear(a,b) {
   const active = phase==="film" && playing && !document.hidden && !menuOpen;
+  if (active && !tw && cur<N-1 && !navigator.connection?.saveData) {
+    const next = TEX[CH[cur+1].media];
+    if (next.el && !next.el.hasAttribute("src")) {
+      next.preloaded=true;
+      next.el.preload="auto";
+      next.el.src=next.src;
+    }
+  }
   for (const t of Object.values(TEX)) {
     const v=t.el;
-    if (!v || t.failed) continue;
+    if (!v) continue;
     if (!active || (t!==a && t!==b)) {
       if (!v.paused || t.pending) { v.pause(); t.pending=false; }
       continue;
     }
+    if (t.failed) {
+      if (!t.preloaded) continue;
+      t.failed=false;
+      v.load();
+    }
+    t.preloaded=false;
     if (!v.hasAttribute("src")) v.src=t.src;
     if (!v.paused || t.pending || t.blocked) continue;
     t.pending=true;
@@ -1317,7 +1326,7 @@ logo.onload = () => {
 logo.onerror = () => loaded++;
 logo.src = "img/logo.png";
 
-let W = 0, H = 0, asp = 1, dpr = 1, rT = 0, qCap = 2, gAsp = -1, finQ = 9, segB = 0, finBand = null, hdrB = 0, wideL = true;
+let W = 0, H = 0, asp = 1, dpr = 1, rT = 0, qCap = 2, gAsp = -1, finQ = 9, segB = 0, L6, tightFin = false, hdrB = 0, wideL = true;
 const mqPhone = matchMedia("(max-aspect-ratio:1/1), (max-width:760px) and (min-height:521px)"); /* тот же запрос, что в стилях */
 function resize() {
   if (stopped || !innerWidth || !innerHeight) return;
@@ -1334,8 +1343,16 @@ function resize() {
   const fe = document.querySelector(".fin"); finQ = fe ? (fe.getBoundingClientRect().left / W - .5) * asp : 9; /* левый край блока брони в координатах неба */
   const se = document.querySelector(".segs"); segB = se ? se.getBoundingClientRect().bottom : 0;
   const tr = document.querySelector(".topr"); hdrB = tr ? tr.getBoundingClientRect().bottom : 0;
-  finBand = fe && se && !wideL ? [1 - 2 * (segB + 10) / H, 1 - 2 * (fe.offsetTop - 14) / H] : null; /* просвет для знака на телефоне, в долях экрана сверху вниз */
-  root.style.setProperty("--credTop", finBand ? (finBand[0] - finBand[1] < .26 ? Math.round(H * .36) : Math.max(fe.offsetTop - 10, H * .3)) + "px" : "30%"); /* титры на телефоне — под знаком */
+  // В портрете оставляем знаку место под навигацией. На низком экране он гаснет перед бронью.
+  tightFin = false;
+  if (wideL) L6 = { s: .7, x: -asp * .42, y: 0 };
+  else {
+    const top = segB + 10, bottom = fe.offsetTop - 14;
+    tightFin = bottom - top < .13 * H;
+    const end = tightFin ? Math.max(H * .36 - 12, top + H * .16) : bottom;
+    L6 = { s: Math.min(.4, asp * .78, (end - top) * 1.9 / H), x: 0, y: 1 - (top + end) / H };
+    root.style.setProperty("--credTop", Math.round(tightFin ? end + 12 : Math.max(end + 4, H * .3)) + "px");
+  }
 }
 addEventListener("resize", resize);
 if (document.fonts) document.fonts.ready.then(() => resize()); /* высота блока брони зависит от шрифтов */
@@ -1552,7 +1569,6 @@ function go(k, instant) {
   if (instant) { C = prevC = k; tw = null; } else { tw = { from, to: k, fromI: Math.round(from), far: Math.abs(k - from) > 1.01, t0: performance.now(), dur: TRANS_MS }; whoosh(TRANS_MS / 1000 * .95, k === 4 ? 2400 : 1600); }
   cur = k; chT0 = playing ? performance.now() : suspendedAt - 2400; shownCard = -1; subsKey = "\u0000"; finFast = false; /* в финал — всегда с титрами, даже если перешли вручную */
   if (k === N - 1 && !dbg) goalOnce("film_finale");
-  rollDone = false;
   if (card.classList.contains("on")) card.classList.add("off"); creditsOff(); fin.classList.remove("on", "guard"); fin.inert = true; root.classList.remove("fin-on");
 }
 let finFast = false;
@@ -1621,18 +1637,24 @@ function showHint() {
 
 /* навигация по главам */
 let wAcc = 0, wLast = 0, wUsed = false, queued = 0;
-let finHoldT = 0, credOffT = 0, rollDone = false;
+let finHoldT = 0;
+const roll = $(".roll", credits), CREDITS_AT = 4.5, CREDITS_DURATION = 8;
 function showFin() {
   fin.classList.add("on", "guard"); fin.inert = false; root.classList.add("fin-on"); creditsOff();
   clearTimeout(finHoldT); finHoldT = setTimeout(() => fin.classList.remove("guard"), 600);
 }
-function creditsOn() { if (credits.classList.contains("on")) return; clearTimeout(credOffT); rollDone = false; credits.classList.remove("run", "fast"); void credits.offsetWidth; credits.classList.add("on", "run"); root.classList.add("cred-on"); }
-function creditsOff() {
-  if (!credits.classList.contains("on") && !credits.classList.contains("run")) return;
-  credits.classList.remove("on"); root.classList.remove("cred-on");
-  clearTimeout(credOffT); credOffT = setTimeout(() => { if (!credits.classList.contains("on")) credits.classList.remove("run"); }, 1300); /* текст титров гаснет на месте */
+function creditsOn(elapsed) {
+  if (!credits.classList.contains("on")) {
+    credits.classList.remove("fast");
+    credits.classList.add("on"); root.classList.add("cred-on");
+  }
+  // Один таймер для фильма и титров. При паузе, повороте экрана и возврате из меню строка не теряется.
+  const k = elapsed / CREDITS_DURATION;
+  roll.style.transform = `translate3d(0,calc(-${100*k}% - ${credits.clientHeight*k}px),0)`;
 }
-credits.querySelector(".roll").addEventListener("animationend", () => { rollDone = true; });
+function creditsOff() {
+  credits.classList.remove("on"); root.classList.remove("cred-on");
+}
 function skipToBooking() { /* «дальше» во время титров — сразу бронь */
   finFast = true;
   const cardUp = card.classList.contains("on") && !card.classList.contains("off"), credUp = credits.classList.contains("on");
@@ -1743,11 +1765,10 @@ function textFrame(lt) {
       if (had) setTimeout(show, 550); else show();
     }
   }
-  if (cur === N - 1) {
-    if (!finFast) {
-      if (lt > 4.5 && lt <= 12.5 && !rollDone && !reduced) creditsOn();
-      if ((lt > (reduced ? 4.5 : 12.5) || (rollDone && lt > 6)) && !fin.classList.contains("on")) showFin(); /* бронь — сразу, как ушла последняя строка титров */
-    }
+  if (cur === N - 1 && !finFast && lt >= CREDITS_AT && !fin.classList.contains("on")) {
+    const elapsed = lt - CREDITS_AT;
+    if (elapsed < CREDITS_DURATION) creditsOn(elapsed);
+    else showFin();
   }
 }
 
@@ -1795,7 +1816,7 @@ function frameBody(now) {
     }
   }
   if (suspendedAt !== null) now = suspendedAt;
-  const time = reduced && phase==="gate" ? 0 : (now - t0) / 1000;
+  const time = (now - t0) / 1000;
 
   loadShown = lerp(loadShown, Math.min(1, loaded / total), 1 - Math.exp(-dt * 5));
   if (!ready) {
@@ -1852,9 +1873,7 @@ function frameBody(now) {
 
   const wide = wideL;
   const L0 = { s: wide ? .8 : Math.min(.8, asp * 1.5), x: 0, y: wide ? .02 : .14 };
-  const tightFin = !!finBand && finBand[0] - finBand[1] < .26; /* над блоком брони нет места знаку: показываем его на титуле и титрах, а с появлением брони гасим */
   finS = lerp(finS, fin.classList.contains("on") ? 1 : 0, 1 - Math.exp(-dt * 4));
-  const L6 = wide ? { s: .7, x: -asp * .42, y: 0 } : finBand && !tightFin ? { s: Math.min(.4, asp * .78, (finBand[0] - finBand[1]) * .95), x: 0, y: (finBand[0] + finBand[1]) / 2 } : { s: Math.min(.4, asp * .78), x: 0, y: .55 };
   const farFin = tw && tw.far && (tw.to === N - 1 || tw.fromI === N - 1);
   const lt6 = farFin ? ss(f) : clamp(C - (N - 2), 0, 1); /* дальний прыжок в финал и обратно: знак едет весь переход, а не рывком в конце */
   const ls = lerp(L0.s, L6.s, lt6), lx = lerp(L0.x, L6.x, lt6), ly = lerp(L0.y, L6.y, lt6);
