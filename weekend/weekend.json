@@ -1,26 +1,6 @@
 {
  "channel": "https://t.me/loungeliwan",
  "mode": "auto",
- "events": [
-  {
-   "date": "2026-12-26",
-   "time": "21:30–00:30",
-   "name": "DJ S1REN",
-   "kind": "DJ-сет",
-   "url": "https://t.me/loungeliwan/609",
-   "img": "609.jpg"
-  }
- ],
- "items": [
-  {
-   "id": 609,
-   "url": "https://t.me/loungeliwan/609",
-   "date": "2026-12-25",
-   "when": [
-    "2026-12-26"
-   ],
-   "title": "В пятницу и субботу в Liwan играет музыка: занимайте диван поближе к пульту",
-   "img": "609.jpg"
-  }
- ]
+ "events": [],
+ "items": []
 }
