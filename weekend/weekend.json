@@ -4,14 +4,6 @@
  "events": [
   {
    "date": "2026-12-26",
-   "time": "20:00–21:30",
-   "name": "Винная дегустация с SimpleWine",
-   "kind": "Дегустация",
-   "url": "https://t.me/loungeliwan/592",
-   "img": "592.jpg"
-  },
-  {
-   "date": "2026-12-26",
    "time": "21:30–00:30",
    "name": "DJ S1REN",
    "kind": "DJ-сет",
@@ -20,16 +12,6 @@
   }
  ],
  "items": [
-  {
-   "id": 592,
-   "url": "https://t.me/loungeliwan/592",
-   "date": "2026-12-23",
-   "when": [
-    "2026-12-26"
-   ],
-   "title": "В субботу приглашаем вас на винную дегустацию, которую Liwan проводит совместно с SimpleWine",
-   "img": "592.jpg"
-  },
   {
    "id": 609,
    "url": "https://t.me/loungeliwan/609",
