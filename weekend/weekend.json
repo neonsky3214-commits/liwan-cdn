@@ -1,6 +1,34 @@
 {
  "channel": "https://t.me/loungeliwan",
  "mode": "auto",
- "events": [],
- "items": []
+ "events": [
+  {
+   "date": "2027-01-02",
+   "time": null,
+   "name": "DJ Diona Arlend",
+   "kind": "DJ-сет",
+   "url": "https://t.me/loungeliwan/618",
+   "img": "618.jpg"
+  },
+  {
+   "date": "2027-01-02",
+   "time": "21:30–00:30",
+   "name": "DJ Diona Arlend",
+   "kind": "DJ-сет",
+   "url": "https://t.me/loungeliwan/618",
+   "img": "618.jpg"
+  }
+ ],
+ "items": [
+  {
+   "id": 618,
+   "url": "https://t.me/loungeliwan/618",
+   "date": "2026-12-28",
+   "when": [
+    "2027-01-02"
+   ],
+   "title": "Когда стихает шум новогодней ночи, наступает время для более камерных встреч. 2 января муз…",
+   "img": "618.jpg"
+  }
+ ]
 }
