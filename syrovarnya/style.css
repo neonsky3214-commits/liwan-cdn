@@ -98,3 +98,31 @@ section{position:relative}
 dialog[open] a{animation:slideIn .42s var(--ease) var(--lag) backwards}
 nav:after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:#81223888;transform:scaleX(var(--progress,0));transform-origin:left;pointer-events:none}
 @media(max-width:359px){h2{font-size:20px}.dish span,b{font-size:15px}}
+
+#intro:not([hidden]){
+  position:fixed;inset:0;z-index:10;display:grid;place-items:center;
+  background:linear-gradient(#faf3e6aa,#faf3e6aa),var(--paper) url(linen.svg);
+  animation:depart 2.1s both;cursor:pointer
+}
+#intro svg{width:min(78vw,58vh,365px);overflow:visible}
+.bezel{animation:winding 2.1s both}
+.meridians{animation:alignment 1.14s var(--ease) both}
+.pointer{animation:orient 1.24s var(--ease) both}
+.unfold{animation:signature .82s .56s var(--ease) both}
+@keyframes winding{
+  0%{opacity:0;transform:scale(.62) rotate(-82deg)}
+  38%{opacity:1}
+  78%{transform:scale(1) rotate(0deg);opacity:1}
+  100%{transform:scale(1.16) rotate(6deg);opacity:0}
+}
+@keyframes alignment{
+  0%{transform:rotate(80deg) scale(.3);opacity:0}
+  40%{opacity:1;transform:rotate(12deg) scale(1)}
+  100%{opacity:0;transform:rotate(-25deg) scale(.08)}
+}
+@keyframes orient{from{transform:rotate(-150deg)}to{transform:rotate(0)}}
+@keyframes signature{
+  from{clip-path:inset(0 50%);transform:scale(.68);opacity:0}
+  to{clip-path:inset(0);transform:scale(1);opacity:1}
+}
+@keyframes depart{0%,78%{opacity:1}100%{opacity:0;visibility:hidden}}

@@ -134,3 +134,22 @@ addEventListener('scroll',progress,{passive:true})
 addEventListener('resize',progress)
 search.addEventListener('input',progress)
 progress()
+
+const intro = document.querySelector('#intro')
+if (!location.hash && !scrollY && document.documentElement.classList.contains('moving')) {
+  intro.hidden = false
+  function dismiss() {
+    intro.hidden = true
+    removeEventListener('keydown', dismiss)
+    removeEventListener('scroll', dismiss)
+    reduced.removeEventListener?.('change', dismiss)
+  }
+  intro.onclick = dismiss
+  intro.onanimationend = event => {
+    if (event.target === intro) dismiss()
+  }
+  addEventListener('keydown', dismiss)
+  addEventListener('scroll', dismiss, {passive:true})
+  reduced.addEventListener?.('change', dismiss)
+  setTimeout(dismiss,2300)
+}
