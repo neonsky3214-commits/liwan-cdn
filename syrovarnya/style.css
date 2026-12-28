@@ -88,12 +88,19 @@ h3{font-size:18px}
 b{font-weight:400}
 .tabs a{font-size:14px}
 .satellite{animation:arc 6s ease-in-out infinite alternate}
-@keyframes arc{from{transform:rotate(-25deg)}to{transform:rotate(78deg)}}
+@keyframes arc{from{transform:rotate(-19deg)}to{transform:rotate(72deg)}}
 @keyframes course{from{opacity:.32;transform:translateY(12px)}}
 @keyframes slideIn{from{opacity:.2;transform:translateX(-14px)}}
-@keyframes glint{from{left:38px;opacity:0}20%,65%{opacity:1}to{left:96%;opacity:0;transform:rotate(180deg)}}
+@keyframes upright{from{transform:rotate(19deg)}to{transform:rotate(-72deg)}}
+.emblem{transform-origin:56px 106px;animation:upright 6s ease-in-out infinite alternate}
+@keyframes seal{
+  0%{opacity:0;transform:translateX(-22px) scale(.5)}
+  70%{opacity:1;transform:translateX(0) scale(1.12)}
+  100%{opacity:1;transform:scale(1)}
+}
 section{position:relative}
-.moving section.entered:after{content:"✦";position:absolute;top:34px;font:17px/20px serif;color:var(--ink);opacity:0;pointer-events:none;animation:glint 1.4s var(--ease)}
+section:after{content:"";position:absolute;right:0;top:31px;width:21px;height:24px;pointer-events:none;background:url(liwan-mark.svg) center/contain no-repeat}
+.moving section.entered:after{animation:seal .68s .38s var(--ease) backwards}
 .dish.arrived,.pair.arrived{animation:course .56s var(--ease) var(--lag,0ms) backwards}
 dialog[open] a{animation:slideIn .42s var(--ease) var(--lag) backwards}
 nav:after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:#81223888;transform:scaleX(var(--progress,0));transform-origin:left;pointer-events:none}
