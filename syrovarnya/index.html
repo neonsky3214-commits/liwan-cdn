@@ -4,7 +4,7 @@
 <title>Сыроварня × LIWAN — Меню</title>
 <meta name="theme-color" content="#faf3e6"><meta name="robots" content="noindex">
 <link rel="preload" href="light.woff" as="font" type="font/woff" crossorigin><link rel="stylesheet" href="style.css?v=11"><script defer src="menu.js?v=10"></script>
-<meta name="referrer" content="strict-origin"><link rel="stylesheet" href="order.css?v=1"><script defer src="order.js?v=1"></script></head><body>
+<meta name="referrer" content="strict-origin"><link rel="stylesheet" href="order.css?v=1"><script defer src="order.js?v=2"></script></head><body>
 <div id="intro" hidden aria-hidden="true">
 <svg viewBox="-160 -160 320 320" fill="none" stroke="#591322" stroke-width=".85">
 <defs>
@@ -201,6 +201,7 @@
 <div id="order-body"><fieldset id="controls">
 <div class="order-line">Персон<div id="people"></div></div>
 <div id="lines"></div>
+<label>Аллергии<input id="allergies" type="text" maxlength="180" autocomplete="off" placeholder="Например, орехи, кунжут"><small>Если есть аллергия, сообщите о ней также официанту.</small></label>
 <label>Пожелания к заказу<input id="note" type="text" maxlength="240" placeholder="Например, без лука"></label>
 <p id="weight" hidden>Для весовых блюд единица равна 100 г. Итог зависит от фактического веса.</p>
 <div class="order-total">Итого<span id="sum"></span></div>

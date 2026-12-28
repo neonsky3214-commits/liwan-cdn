@@ -11,7 +11,7 @@ const rowMap=new Map()
 const panel=$('#basket'),combo=$('#combo'),cart=$('#cart'),send=$('#send'),info=$('#order-info')
 const title=linked?'Стол №'+table:'Мой заказ'
 $('#table').textContent=title
-let state={items:[],guests:1,note:'',id:crypto.randomUUID()},busy=false
+let state={items:[],guests:1,note:'',allergies:'',id:crypto.randomUUID()},busy=false
 function button(label,symbol,action){
  const el=document.createElement('button')
  el.type='button';el.setAttribute('aria-label',label);el.textContent=symbol;el.onclick=action
@@ -38,7 +38,7 @@ combo.querySelector('form').onsubmit=e=>{
 }
 try{
  const saved=JSON.parse(sessionStorage.getItem(storage))
- if(saved&&saved.items.every(i=>menu.has(i.product)&&i.choices.every(k=>menu.has(k))))state=saved
+ if(saved&&saved.items.every(i=>menu.has(i.product)&&i.choices.every(k=>menu.has(k))))state={...state,...saved}
 }catch{}
 function save(){
  try{sessionStorage.setItem(storage,JSON.stringify(state))}catch{}
@@ -95,6 +95,7 @@ function render(){
  $('#sum').textContent=money(total())
  $('#weight').hidden=!state.items.some(i=>menu.get(i.product).name.includes('за 100 г'))
  $('#note').value=state.note
+ $('#allergies').value=state.allergies
  $('#unlinked').hidden=linked
  send.hidden=!linked
 }
@@ -104,7 +105,14 @@ function openCart(){
  panel.showModal();panel.scrollTop=0
 }
 cart.onclick=openCart
-$('#note').oninput=e=>{state.note=e.target.value;state.id=crypto.randomUUID();save();info.textContent=''}
+for(const field of ['note','allergies']){
+ $('#'+field).oninput=e=>{
+  state[field]=e.target.value
+  state.id=crypto.randomUUID()
+  save()
+  info.textContent=''
+ }
+}
 panel.oncancel=e=>{if(busy)e.preventDefault()}
 for(const close of document.querySelectorAll('.order-close'))close.onclick=()=>{if(!busy)close.closest('dialog').close()}
 send.onclick=async()=>{
@@ -120,7 +128,7 @@ send.onclick=async()=>{
   if(result.ok&&data.status==='sent'){
    $('#receipt').textContent='Заказ №'+state.id.slice(0,8).toUpperCase()+' отправлен персоналу. '+title+' · '+money(total())
    $('#receipt').hidden=false;$('#order-body').hidden=true
-   state={items:[],guests:state.guests,note:'',id:crypto.randomUUID()}
+   state={items:[],guests:state.guests,note:'',allergies:'',id:crypto.randomUUID()}
    save();render();panel.scrollTop=0
    return
   }
