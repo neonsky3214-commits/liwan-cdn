@@ -68,7 +68,8 @@ function highlight() {
   tabs.forEach(a => a.removeAttribute('aria-current'))
   const a = tabs[i]
   a.setAttribute('aria-current','location')
-  strip.scrollLeft += a.getBoundingClientRect().left - strip.getBoundingClientRect().left - 12
+  strip.scrollBy({left:a.getBoundingClientRect().left - strip.getBoundingClientRect().left - 12,
+    behavior:document.documentElement.classList.contains('moving') ? 'smooth' : 'auto'})
 }
 addEventListener('scroll',highlight,{passive:true})
 highlight()
@@ -111,3 +112,25 @@ motionButton.onclick = () => {
 }
 reduced.addEventListener?.('change',applyMotion)
 applyMotion()
+
+dialog.querySelectorAll('a').forEach((a,i)=>a.style.setProperty('--lag',i*32+'ms'))
+if ('IntersectionObserver' in window) {
+  const dishes = new IntersectionObserver(entries => {
+    let order = 0
+    for (const {target,isIntersecting} of entries) {
+      if (!isIntersecting) continue
+      target.style.setProperty('--lag', Math.min(order++,6)*45+'ms')
+      target.classList.add('arrived')
+      dishes.unobserve(target)
+    }
+  })
+  document.querySelectorAll('.dish,.pair').forEach(row=>dishes.observe(row))
+}
+function progress(){
+  const length = document.documentElement.scrollHeight-innerHeight
+  nav.style.setProperty('--progress', length>0 ? Math.min(1,Math.max(0,scrollY/length)) : 0)
+}
+addEventListener('scroll',progress,{passive:true})
+addEventListener('resize',progress)
+search.addEventListener('input',progress)
+progress()
