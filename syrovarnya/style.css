@@ -102,13 +102,13 @@ nav:after{content:"";position:absolute;left:0;bottom:-1px;height:2px;width:100%;
 #intro:not([hidden]){
   position:fixed;inset:0;z-index:10;display:grid;place-items:center;
   background:linear-gradient(#faf3e6aa,#faf3e6aa),var(--paper) url(linen.svg);
-  animation:depart 2.1s both;cursor:pointer
+  animation:depart 4.2s both;cursor:pointer
 }
 #intro svg{width:min(78vw,58vh,365px);overflow:visible}
-.bezel{animation:winding 2.1s both}
-.meridians{animation:alignment 1.14s var(--ease) both}
-.pointer{animation:orient 1.24s var(--ease) both}
-.unfold{animation:signature .82s .56s var(--ease) both}
+.bezel{animation:winding 4.2s both}
+.meridians{animation:alignment 2.28s var(--ease) both}
+.pointer{animation:orient 2.48s var(--ease) both}
+.unfold{animation:signature 1.64s 1.12s var(--ease) both}
 @keyframes winding{
   0%{opacity:0;transform:scale(.62) rotate(-82deg)}
   38%{opacity:1}

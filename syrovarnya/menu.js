@@ -151,5 +151,5 @@ if (!location.hash && !scrollY && document.documentElement.classList.contains('m
   addEventListener('keydown', dismiss)
   addEventListener('scroll', dismiss, {passive:true})
   reduced.addEventListener?.('change', dismiss)
-  setTimeout(dismiss,2300)
+  setTimeout(dismiss,4600)
 }
