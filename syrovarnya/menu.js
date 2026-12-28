@@ -39,3 +39,36 @@ dialog.addEventListener('click', event => {
   filterMenu()
   dialog.close()
 })
+const strip = nav.querySelector('.tabs')
+const tabs = [...strip.children]
+const find = nav.querySelector('#find')
+const field = nav.querySelector('label')
+function searching(on) {
+  strip.hidden = on
+  field.hidden = !on
+  find.setAttribute('aria-expanded',String(on))
+  if (on) search.focus()
+  else {
+    search.value = ''
+    filterMenu()
+    highlight()
+  }
+}
+find.onclick = () => searching(field.hidden)
+document.querySelector('#cancel').onclick = () => searching(false)
+search.onkeydown = event => {
+  if (event.key === 'Escape') searching(false)
+}
+dialog.querySelectorAll('a').forEach(a => a.onclick = () => searching(false))
+function highlight() {
+  if (strip.hidden) return
+  const i = innerHeight + scrollY >= document.documentElement.scrollHeight - 1
+    ? tabs.length - 1 : Math.max(0,sections.findLastIndex(s => s.getBoundingClientRect().top <= 90))
+  if (tabs[i].hasAttribute('aria-current')) return
+  tabs.forEach(a => a.removeAttribute('aria-current'))
+  const a = tabs[i]
+  a.setAttribute('aria-current','location')
+  strip.scrollLeft += a.getBoundingClientRect().left - strip.getBoundingClientRect().left - 12
+}
+addEventListener('scroll',highlight,{passive:true})
+highlight()
