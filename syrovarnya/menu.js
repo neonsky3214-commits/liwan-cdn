@@ -72,3 +72,14 @@ function highlight() {
 }
 addEventListener('scroll',highlight,{passive:true})
 highlight()
+
+if ('IntersectionObserver' in window) {
+  const chapters = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue
+      entry.target.classList.add('entered')
+      chapters.unobserve(entry.target)
+    }
+  }, {rootMargin:'0px 0px -48px'})
+  sections.forEach(section => chapters.observe(section))
+}
