@@ -1,14 +1,10 @@
-@font-face{font-family:Tenor;src:url(../film/fonts/tenor-sans-cyrillic-400-normal.woff2);unicode-range:U+0400-04FF;font-display:swap}
-@font-face{font-family:Tenor;src:url(../film/fonts/tenor-sans-latin-400-normal.woff2);font-display:swap}
-@font-face{font-family:Inter;src:url(../film/fonts/inter-cyrillic-wght-normal.woff2);unicode-range:U+0400-04FF;font-weight:100 900;font-display:swap}
-@font-face{font-family:Inter;src:url(../film/fonts/inter-latin-wght-normal.woff2);font-weight:100 900;font-display:swap}
 *{box-sizing:border-box}
-:root{--ink:#531321;--line:#64172933;--paper:#faf3e6;--pad:clamp(23px,6.6vw,42px);background:var(--paper);color:#331e1c;font:16px/1.45 Inter,sans-serif}
+:root{--ink:#531321;--line:#64172933;--paper:#faf3e6;--pad:clamp(23px,6.6vw,42px);background:var(--paper);color:#331e1c;font:16px/1.45 Montserrat,sans-serif}
 body{margin:auto;max-width:760px;background:linear-gradient(#faf3e6aa,#faf3e6aa),url(linen.svg)}
 header{position:relative;padding:clamp(32px,9vw,54px) var(--pad);overflow:hidden}
 .instrument{width:auto;position:absolute;right:-6%;bottom:0;height:100%;aspect-ratio:1;pointer-events:none}
 header img{display:block;width:68%;margin-left:-.4%}
-h1,h2,h3{font:400 30px/1.14 Tenor,sans-serif;margin:0;text-wrap:balance;color:var(--ink)}
+h1,h2,h3{font:400 30px/1.14 Druk,sans-serif;margin:0;text-wrap:balance;color:var(--ink)}
 h1{font-size:clamp(36px,10vw,62px);letter-spacing:-.04em;margin-top:clamp(18px,5vw,32px)}
 nav,.tabs,label,.top,button{display:flex;align-items:center}
 nav{position:sticky;top:0;height:56px;background:var(--paper);z-index:3;border-block:1px solid var(--line)}
@@ -24,7 +20,7 @@ input{width:100%;min-width:0;background:transparent;color:inherit;border:0;font:
 input::placeholder{color:#795c52}
 main,footer{padding-inline:var(--pad)}
 section{scroll-margin-top:56px;padding:32px 0 12px;counter-increment:chapter}
-section:before{content:'' counter(chapter,decimal-leading-zero);white-space:pre;display:block;color:var(--ink);letter-spacing:2px;font:13px/18px Inter;margin-bottom:12px;background:repeating-linear-gradient(90deg,#66182780 0 1px,transparent 1px 8px) 38px 6px/65px 6px no-repeat,linear-gradient(90deg,#66182760,transparent) right 12px/calc(100% - 38px) 1px no-repeat}
+section:before{content:'' counter(chapter,decimal-leading-zero);white-space:pre;display:block;color:var(--ink);letter-spacing:2px;font:13px/18px Montserrat;margin-bottom:12px;background:repeating-linear-gradient(90deg,#66182780 0 1px,transparent 1px 8px) 38px 6px/65px 6px no-repeat,linear-gradient(90deg,#66182760,transparent) right 12px/calc(100% - 38px) 1px no-repeat}
 h2{font-size:clamp(29px,7vw,39px);letter-spacing:-.035em;margin-bottom:14px}
 section p{color:#805f53;font-size:14px;margin:-5px 0 14px}
 .dish,.pair{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:15px 0}
@@ -82,3 +78,13 @@ body:has(dialog[open]){overflow:hidden}
 #motion[aria-pressed=true] .play,#motion[aria-pressed=false] .pause{display:none}
 #motion .play{fill:currentColor}
 :root:not(.moving) *, :root:not(.moving) *::before, :root:not(.moving) *::after, :root:not(.moving) dialog::backdrop{animation:none!important;transition:none!important}
+@font-face{font-family:Druk;src:url(druk.woff) format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:Montserrat;src:url(mont.woff) format("woff");font-weight:400;font-display:swap}
+:root{font-family:Montserrat,sans-serif}
+h1,h2,h3,.dish span{font-family:Druk,sans-serif;font-weight:700;letter-spacing:0}
+.dish span{font-size:21px;line-height:1.16}
+em,small{font:400 13px/1.45 Montserrat,sans-serif}
+b{font:400 16px/1.4 Montserrat,sans-serif}
+.tabs a,dialog a{font:700 18px/1.2 Druk,sans-serif}
+.tabs a{line-height:52px}
+section:before{font-family:Montserrat,sans-serif}
