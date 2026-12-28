@@ -24,3 +24,13 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 #receipt{padding:20px 0;line-height:1.7}
 .order-total{font-size:18px;color:var(--ink)}
 @media(max-width:359px){.order-line{font-size:14px}.step button{width:33px}#cart{font-size:13px;padding:16px 10px}}
+
+.order-line>div:first-child{min-width:0;overflow-wrap:anywhere;hyphens:auto}
+#basket,#combo{overscroll-behavior:contain}
+#basket .top,#combo .top{background:var(--paper)}
+#lines .step{flex-shrink:0}
+#lines .step button{min-width:0}
+@media(max-width:359px){
+ #basket,#combo{max-width:96vw;padding-inline:14px}
+ .dish[data-price]:not([data-price="0"]) span,.pair span{overflow-wrap:anywhere;hyphens:auto}
+}

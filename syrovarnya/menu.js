@@ -3,29 +3,40 @@ const sections = [...document.querySelectorAll('section')]
 const dialog = document.querySelector('dialog')
 const nav = document.querySelector('nav')
 const empty = document.querySelector('#empty')
-const normalize = text => text.toLowerCase().replaceAll('ё', 'е')
+const normalize = text => text.toLowerCase().replaceAll('ё', 'е').replace(/[^а-яa-z0-9]+/g,' ').trim()
+// Match common Russian case endings, while preserving short terms and numbers.
+const stem = word => word.replace(/^([а-я]{4,}?)(ами|ями|ыми|ими|ой|ая|ый|ий|ое|ую|ые|ых|ого|ому|ом|ов|ам|я|а|у|е|и|ы|ю)$/,'$1')
+const searchable = node => [...node.querySelectorAll('span,b,h2,h3,p')].map(el =>
+  [...el.childNodes].map(child=>child.textContent).join(' ')).join(' ')
+const entries = sections.map(section => {
+  const title = section.querySelector('h2').textContent
+  const rows = [...section.querySelectorAll('.dish')].map(row => {
+    const pair = row.nextElementSibling?.classList.contains('pair') ? row.nextElementSibling : null
+    const text = [title,searchable(row),pair && searchable(pair)].join(' ')
+    return {row,pair,text:normalize(text)}
+  })
+  return {section,rows,combo:section.id==='s2'?normalize(searchable(section)):''}
+})
 function filterMenu() {
-  const words = normalize(search.value).trim().split(/\s+/)
-  const matches = text => words.every(word => normalize(text).includes(word))
-  for (const section of sections) {
-    const title = section.querySelector('h2').textContent
-    const rows = [...section.querySelectorAll('.dish')]
-    const combo = section.id === 's2'
-    for (const row of rows) {
-      row.hidden = !combo && !matches(title + ' ' + row.textContent)
-      const extra = row.nextElementSibling
-      if (extra?.classList.contains('pair')) {
-        if (matches(extra.textContent)) row.hidden = false
-        extra.hidden = row.hidden
-      }
+  const words = normalize(search.value).split(' ').filter(Boolean)
+  const matches = text => words.every(word => text.includes(word) ||
+    (word.length>4 && text.split(' ').some(token=>stem(token)===stem(word))))
+  for (const {section,rows,combo} of entries) {
+    if (combo) {
+      section.hidden = !matches(combo)
+      continue
     }
-    section.hidden = combo ? !matches(section.textContent) : rows.every(row => row.hidden)
+    for (const {row,pair,text} of rows) {
+      row.hidden = !matches(text)
+      if (pair) pair.hidden = row.hidden
+    }
+    section.hidden = rows.every(({row}) => row.hidden)
   }
   empty.hidden = sections.some(section => !section.hidden)
 }
 search.addEventListener('input', () => {
   filterMenu()
-  nav.scrollIntoView()
+  scrollTo(0,document.querySelector("header").offsetHeight)
 })
 document.querySelector('#open').onclick = () => {
   dialog.showModal()
@@ -52,6 +63,7 @@ function searching(on) {
     search.value = ''
     filterMenu()
     highlight()
+    progress()
   }
 }
 find.onclick = () => searching(field.hidden)
