@@ -83,3 +83,31 @@ if ('IntersectionObserver' in window) {
   }, {rootMargin:'0px 0px -48px'})
   sections.forEach(section => chapters.observe(section))
 }
+
+const motionButton = document.querySelector('#motion')
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const motionKey = 'syrovarnya-motion'
+let preference = new URLSearchParams(location.search).get('motion')
+if (!['on','off'].includes(preference)) {
+  preference = null
+  try { preference = localStorage.getItem(motionKey) } catch {}
+}
+function applyMotion() {
+  const enabled = preference ? preference === 'on' : !reduced.matches
+  document.documentElement.classList.toggle('moving', enabled)
+  motionButton.setAttribute('aria-pressed',String(enabled))
+  motionButton.title = enabled ? 'Отключить анимацию' : 'Включить анимацию'
+  motionButton.hidden = false
+}
+motionButton.onclick = () => {
+  preference = document.documentElement.classList.contains('moving') ? 'off' : 'on'
+  try { localStorage.setItem(motionKey,preference) } catch {}
+  const url = new URL(location.href)
+  if (url.searchParams.has('motion')) {
+    url.searchParams.delete('motion')
+    history.replaceState(history.state,'',url)
+  }
+  applyMotion()
+}
+reduced.addEventListener?.('change',applyMotion)
+applyMotion()
