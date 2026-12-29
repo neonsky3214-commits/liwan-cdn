@@ -8,7 +8,7 @@ const $=s=>document.querySelector(s)
 const money=n=>n.toLocaleString('ru-RU')+' ₽'
 const menu=new Map()
 const rowMap=new Map()
-const panel=$('#basket'),combo=$('#combo'),cart=$('#cart'),send=$('#send'),info=$('#order-info')
+const panel=$('#basket'),cart=$('#cart'),send=$('#send'),info=$('#order-info')
 const title=linked?'Стол №'+table:'Мой заказ'
 $('#table').textContent=title
 let state={items:[],guests:1,note:'',allergies:'',id:crypto.randomUUID()},busy=false
@@ -24,21 +24,21 @@ for(const row of document.querySelectorAll('[data-id]')){
  const item={id,kind,price:Number(price),name:name.textContent.trim().replace(/^Идеально с /,'')}
  menu.set(id,item)
  if(!item.price)continue
- const add=button('Добавить '+item.name,'+',()=>kind==='combo'?combo.showModal():addItem(id,[]))
+ const add=button('Добавить '+item.name,'+',()=>addItem(id))
  add.className='plus'
  row.append(add);rowMap.set(id,add)
 }
-for(const select of combo.querySelectorAll('select')){
- for(const item of menu.values())if(item.kind===select.dataset.choice)select.add(new Option(item.name,item.id))
-}
-combo.querySelector('form').onsubmit=e=>{
- e.preventDefault()
- addItem(document.querySelector('[data-kind=combo]').dataset.id,[...combo.querySelectorAll('select')].map(s=>s.value))
- combo.close();e.target.reset()
-}
 try{
  const saved=JSON.parse(sessionStorage.getItem(storage))
- if(saved&&saved.items.every(i=>menu.has(i.product)&&i.choices.every(k=>menu.has(k))))state={...state,...saved}
+ if(Array.isArray(saved?.items)){
+  const items=saved.items.filter(i=>menu.has(i.product)&&!i.choices?.length)
+  if(items.length)state={...state,...saved,items}
+  if(items.length!==saved.items.length){
+   state.id=crypto.randomUUID()
+   save()
+   info.textContent='Недоступные позиции удалены. Проверьте заказ перед отправкой.'
+  }
+ }
 }catch{}
 function save(){
  try{sessionStorage.setItem(storage,JSON.stringify(state))}catch{}
@@ -50,12 +50,12 @@ function change(){
 }
 function count(){return state.items.reduce((s,i)=>s+i.qty,0)}
 function total(){return state.items.reduce((s,i)=>s+menu.get(i.product).price*i.qty,0)}
-function addItem(product,choices){
+function addItem(product){
  if(busy)return
- const found=state.items.find(i=>i.product===product&&i.choices.join()===choices.join())
+ const found=state.items.find(i=>i.product===product)
  if(count()>=100||found?.qty>=30||(!found&&state.items.length>=35)){openCart();info.textContent='Достигнут лимит. Оформите следующий заказ отдельно.';return}
  if(found)found.qty++
- else state.items.push({product,choices,qty:1})
+ else state.items.push({product,qty:1})
  change()
 }
 function step(n,label,fn,min,max){
@@ -84,7 +84,7 @@ function render(){
   row.className='order-line'
   text.textContent=item.name
   const details=document.createElement('small')
-  details.textContent=[...line.choices.map(k=>menu.get(k).name),money(item.price*line.qty)].join(' · ')
+  details.textContent=money(item.price*line.qty)
   text.append(details)
   row.append(text,step(line.qty,item.name,n=>{
     line.qty=n;state.items=state.items.filter(i=>i.qty);change()

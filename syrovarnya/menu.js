@@ -15,17 +15,13 @@ const entries = sections.map(section => {
     const text = [title,searchable(row),pair && searchable(pair)].join(' ')
     return {row,pair,text:normalize(text)}
   })
-  return {section,rows,combo:section.id==='s2'?normalize(searchable(section)):''}
+  return {section,rows}
 })
 function filterMenu() {
   const words = normalize(search.value).split(' ').filter(Boolean)
   const matches = text => words.every(word => text.includes(word) ||
     (word.length>4 && text.split(' ').some(token=>stem(token)===stem(word))))
-  for (const {section,rows,combo} of entries) {
-    if (combo) {
-      section.hidden = !matches(combo)
-      continue
-    }
+  for (const {section,rows} of entries) {
     for (const {row,pair,text} of rows) {
       row.hidden = !matches(text)
       if (pair) pair.hidden = row.hidden

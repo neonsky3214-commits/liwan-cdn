@@ -15,22 +15,22 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 .order-line small{line-height:1.55;color:#745240}
 .step{display:flex;align-items:center;justify-content:space-between;min-width:98px;flex-shrink:0;border:1px solid var(--line);border-radius:24px}
 .step button:disabled,.submit-order:disabled{opacity:.5}
-#basket label,#combo label{display:block;font-size:14px;margin:12px 0}
-#basket input,#combo select{display:block;border:1px solid var(--line);border-radius:6px;padding:12px 8px;margin:7px 0;width:100%;background:#fffcf6;color:inherit;font:400 16px Montserrat}
+#basket label{display:block;font-size:14px;margin:12px 0}
+#basket input{display:block;border:1px solid var(--line);border-radius:6px;padding:12px 8px;margin:7px 0;width:100%;background:#fffcf6;color:inherit;font:400 16px Montserrat}
 .submit-order{width:100%;margin-top:12px}
-#basket p,#combo p{font-size:14px}
+#basket p{font-size:14px}
 #order-info:empty{display:none}
-#basket .top,#combo .top{z-index:1}
+#basket .top{z-index:1}
 #receipt{padding:20px 0;line-height:1.7}
 .order-total{font-size:18px;color:var(--ink)}
 @media(max-width:359px){.order-line{font-size:14px}.step button{width:33px}#cart{font-size:13px;padding:16px 10px}}
 
 .order-line>div:first-child{min-width:0;overflow-wrap:anywhere;hyphens:auto}
-#basket,#combo{overscroll-behavior:contain}
-#basket .top,#combo .top{background:var(--paper)}
+#basket{overscroll-behavior:contain}
+#basket .top{background:var(--paper)}
 #lines .step{flex-shrink:0}
 #lines .step button{min-width:0}
 @media(max-width:359px){
- #basket,#combo{max-width:96vw;padding-inline:14px}
+ #basket{max-width:96vw;padding-inline:14px}
  .dish[data-price]:not([data-price="0"]) span,.pair span{overflow-wrap:anywhere;hyphens:auto}
 }
